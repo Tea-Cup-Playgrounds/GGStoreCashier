@@ -165,9 +165,9 @@ class _TransferDetailPageState extends ConsumerState<TransferDetailPage> {
       ),
       bottomNavigationBar: action == null ? null : SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12), child: action)),
       body: t == null
-          ? Center(child: _error != null ? Text(_error!) : const CircularProgressIndicator(color: AppTheme.gold))
+          ? Center(child: _error != null ? Text(_error!) : CircularProgressIndicator(color: context.gold))
           : RefreshIndicator(
-              color: AppTheme.gold,
+              color: context.gold,
               onRefresh: _load,
               child: ListView(
                 padding: const EdgeInsets.all(16),
@@ -369,7 +369,7 @@ class _ReceiveTransferSheetState extends State<ReceiveTransferSheet> {
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       dense: true,
-                      activeColor: AppTheme.gold,
+                      activeColor: context.gold,
                       value: _arrived.contains(u.unitId),
                       title: Text(u.identifier),
                       onChanged: (v) => setState(() => v == true ? _arrived.add(u.unitId) : _arrived.remove(u.unitId)),

@@ -125,7 +125,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppTheme.gold))
+          ? Center(child: CircularProgressIndicator(color: context.gold))
           : _error != null
               ? Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -135,7 +135,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                   ]),
                 )
               : RefreshIndicator(
-                  color: AppTheme.gold,
+                  color: context.gold,
                   onRefresh: _load,
                   child: ListView(
                     padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).padding.bottom + 24),
@@ -217,14 +217,14 @@ class _Header extends StatelessWidget {
                         .map((c) => Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: AppTheme.gold.withValues(alpha: 0.1),
+                                color: context.gold.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(c,
                                   style: Theme.of(context)
                                       .textTheme
                                       .labelSmall
-                                      ?.copyWith(color: AppTheme.goldDark, fontWeight: FontWeight.w600)),
+                                      ?.copyWith(color: context.goldDark, fontWeight: FontWeight.w600)),
                             ))
                         .toList(),
                   ),
@@ -346,7 +346,7 @@ class _VariantCard extends StatelessWidget {
                       style: Theme.of(context)
                           .textTheme
                           .titleSmall
-                          ?.copyWith(color: AppTheme.gold, fontWeight: FontWeight.bold)),
+                          ?.copyWith(color: context.gold, fontWeight: FontWeight.bold)),
                   if (hasOverride)
                     Text('harga lokasi · dasar ${CurrencyFormatter.formatToCompactRupiah(variant.basePrice)}',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
@@ -398,7 +398,7 @@ class _ActionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ActionChip(
-      avatar: Icon(icon, size: 16, color: AppTheme.gold),
+      avatar: Icon(icon, size: 16, color: context.gold),
       label: Text(label),
       onPressed: onTap,
       side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),

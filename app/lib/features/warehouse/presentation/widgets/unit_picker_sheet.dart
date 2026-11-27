@@ -130,7 +130,7 @@ class _UnitPickerSheetState extends State<UnitPickerSheet> {
             ]),
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator(color: AppTheme.gold))
+                  ? Center(child: CircularProgressIndicator(color: context.gold))
                   : _units.isEmpty
                       ? Center(child: Text('Tidak ada unit tersedia', style: TextStyle(color: cs.onSurfaceVariant)))
                       : ListView.builder(
@@ -141,7 +141,7 @@ class _UnitPickerSheetState extends State<UnitPickerSheet> {
                             return CheckboxListTile(
                               contentPadding: EdgeInsets.zero,
                               value: _selected.contains(u.id),
-                              activeColor: AppTheme.gold,
+                              activeColor: context.gold,
                               title: Text(u.identifier, style: const TextStyle(fontWeight: FontWeight.w600)),
                               subtitle: Text([if (u.imei2 != null) u.imei2!, conditionLabel(u.conditionGrade)].join(' · ')),
                               onChanged: (v) => setState(() => v == true ? _selected.add(u.id) : _selected.remove(u.id)),
@@ -152,7 +152,7 @@ class _UnitPickerSheetState extends State<UnitPickerSheet> {
             const SizedBox(height: 8),
             FilledButton(
               onPressed: () => Navigator.pop(context, _selected),
-              style: FilledButton.styleFrom(backgroundColor: AppTheme.gold, foregroundColor: Colors.black),
+              style: FilledButton.styleFrom(backgroundColor: context.gold, foregroundColor: Colors.black),
               child: Text('Gunakan ${_selected.length} unit'),
             ),
           ],

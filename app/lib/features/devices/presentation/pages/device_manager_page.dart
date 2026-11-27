@@ -346,17 +346,17 @@ class _TabItem extends StatelessWidget {
           margin: const EdgeInsets.all(4),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isActive ? AppTheme.goldDark : Colors.transparent,
+            color: isActive ? context.goldDark : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 18, color: isActive ? AppTheme.background : scheme.onSurface.withValues(alpha: 0.6)),
+              Icon(icon, size: 18, color: isActive ? (context.isLightMode ? Colors.white : AppTheme.background) : scheme.onSurface.withValues(alpha: 0.6)),
               const SizedBox(width: 6),
               Text(label,
                   style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                        color: isActive ? AppTheme.background : scheme.onSurface.withValues(alpha: 0.6),
+                        color: isActive ? (context.isLightMode ? Colors.white : AppTheme.background) : scheme.onSurface.withValues(alpha: 0.6),
                         fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
                       )),
             ],
@@ -436,14 +436,14 @@ class _PairedDeviceCard extends StatelessWidget {
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
-                        color: device.isConnected ? AppTheme.success : AppTheme.mutedForeground,
+                        color: device.isConnected ? AppTheme.success : context.mutedText,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(device.isConnected ? 'Connected' : 'Disconnected',
                         style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                              color: device.isConnected ? AppTheme.success : AppTheme.mutedForeground,
+                              color: device.isConnected ? AppTheme.success : context.mutedText,
                             )),
                   ],
                 ),
@@ -485,10 +485,10 @@ class _DiscoveredDeviceCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppTheme.goldDark.withValues(alpha: 0.12),
+              color: context.goldDark.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(Icons.bluetooth, color: AppTheme.goldDark, size: 22),
+            child: Icon(Icons.bluetooth, color: context.goldDark, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -512,7 +512,7 @@ class _DiscoveredDeviceCard extends StatelessWidget {
           TextButton(
             onPressed: onPair,
             style: TextButton.styleFrom(
-              foregroundColor: AppTheme.goldDark,
+              foregroundColor: context.goldDark,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             ),
             child: const Text('Pair'),

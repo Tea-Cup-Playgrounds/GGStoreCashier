@@ -133,7 +133,7 @@ class CartItemWidget extends StatelessWidget {
                   Text(
                     CurrencyFormatter.formatToRupiah(cartItem.subtotal),
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: AppTheme.gold,
+                          color: context.gold,
                           fontWeight: FontWeight.bold,
                         ),
                   ),
@@ -174,14 +174,14 @@ class CartItemWidget extends StatelessWidget {
                           height: 30,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: AppTheme.gold.withValues(alpha: 0.08),
+                            color: context.gold.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             '${cartItem.quantity}',
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
-                                  color: AppTheme.gold,
+                                  color: context.gold,
                                 ),
                           ),
                         ),
@@ -238,9 +238,9 @@ class CartItemWidget extends StatelessWidget {
   }
 
   Widget _placeholder(bool isDark) => Container(
-        color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0EDE6),
-        child: const Center(
-          child: Icon(Icons.image_outlined, color: AppTheme.mutedForeground, size: 22),
+        color: isDark ? const Color(0xFF2A2A2A) : AppTheme.lightMuted,
+        child: Center(
+          child: Icon(Icons.image_outlined, color: isDark ? AppTheme.mutedForeground : AppTheme.lightMutedForeground, size: 22),
         ),
       );
 }
@@ -264,7 +264,7 @@ class _QtyBtn extends StatelessWidget {
         width: 30,
         height: 30,
         decoration: BoxDecoration(
-          color: isPrimary ? AppTheme.gold : Colors.transparent,
+          color: isPrimary ? context.gold : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(

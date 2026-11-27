@@ -120,13 +120,13 @@ class _PreviewCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: AppTheme.gold.withValues(alpha: 0.2),
+              color: context.gold.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.gold.withValues(alpha: 0.4)),
+              border: Border.all(color: context.gold.withValues(alpha: 0.4)),
             ),
             child: Icon(
               isDark ? Icons.nights_stay_rounded : Icons.wb_sunny_rounded,
-              color: AppTheme.gold,
+              color: context.gold,
               size: 24,
             ),
           ),
@@ -154,13 +154,13 @@ class _PreviewCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: AppTheme.gold.withValues(alpha: 0.15),
+              color: context.gold.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               'Active',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppTheme.gold,
+                    color: context.gold,
                     fontWeight: FontWeight.w600,
                   ),
             ),
@@ -203,13 +203,13 @@ class _ThemeOptionTile extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: isSelected ? AppTheme.gold.withValues(alpha: 0.15) : cs.surfaceContainerHighest,
+                color: isSelected ? context.gold.withValues(alpha: 0.15) : cs.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 icon,
                 size: 20,
-                color: isSelected ? AppTheme.gold : cs.onSurfaceVariant,
+                color: isSelected ? context.gold : cs.onSurfaceVariant,
               ),
             ),
             const SizedBox(width: 14),
@@ -220,7 +220,7 @@ class _ThemeOptionTile extends StatelessWidget {
                   Text(
                     title,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: isSelected ? AppTheme.gold : null,
+                          color: isSelected ? context.gold : null,
                           fontWeight: isSelected ? FontWeight.w600 : null,
                         ),
                   ),
@@ -241,14 +241,14 @@ class _ThemeOptionTile extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? AppTheme.gold : cs.outlineVariant,
+                  color: isSelected ? context.gold : cs.outlineVariant,
                   width: isSelected ? 2 : 1.5,
                 ),
-                color: isSelected ? AppTheme.gold.withValues(alpha: 0.15) : Colors.transparent,
+                color: isSelected ? context.gold.withValues(alpha: 0.15) : Colors.transparent,
               ),
               child: isSelected
-                  ? const Center(
-                      child: Icon(Icons.check, size: 13, color: AppTheme.gold),
+                  ? Center(
+                      child: Icon(Icons.check, size: 13, color: context.gold),
                     )
                   : null,
             ),

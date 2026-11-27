@@ -14,7 +14,7 @@ class MenuGroupLabel extends StatelessWidget {
         child: Semantics(
           header: true,
           child: Text(text.toUpperCase(),
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(letterSpacing: 1.2, fontWeight: FontWeight.w700, color: AppTheme.gold)),
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(letterSpacing: 1.2, fontWeight: FontWeight.w700, color: context.gold)),
         ),
       );
 }
@@ -47,7 +47,7 @@ class MenuTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final accent = destructive ? AppTheme.destructive : AppTheme.gold;
+    final accent = destructive ? AppTheme.destructive : context.gold;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(

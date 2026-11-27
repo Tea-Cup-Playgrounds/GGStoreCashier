@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const { authenticateToken, requirePermission } = require('../middleware/auth');
 const { logAudit } = require('../services/audit');
+const { validateShiftSettings } = require('../services/shifts');
 
 const router = express.Router();
 
@@ -84,6 +85,8 @@ router.post('/', requirePermission('locations.manage'), async (req, res) => {
     if (settings !== undefined && (settings === null || typeof settings !== 'object' || Array.isArray(settings))) {
         return res.status(400).json({ error: 'settings harus berupa object' });
     }
+    const shiftError = settings ? validateShiftSettings(settings.shift) : null;
+    if (shiftError) return res.status(400).json({ error: shiftError });
 
     const conn = await pool.getConnection();
     try {
@@ -146,6 +149,8 @@ router.put('/:locationId', requirePermission('locations.manage'), async (req, re
         if (settings !== null && (typeof settings !== 'object' || Array.isArray(settings))) {
             return res.status(400).json({ error: 'settings harus berupa object' });
         }
+        const shiftError = settings ? validateShiftSettings(settings.shift) : null;
+        if (shiftError) return res.status(400).json({ error: shiftError });
         updates.push('settings = ?');
         params.push(settings === null ? null : JSON.stringify(settings));
     }

@@ -51,10 +51,10 @@ class TransactionItem extends StatelessWidget {
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.receipt_outlined,
               size: 20,
-              color: AppTheme.mutedForeground,
+              color: context.mutedText,
             ),
           ),
           const SizedBox(width: 16),
@@ -75,7 +75,7 @@ class TransactionItem extends StatelessWidget {
                       CurrencyFormatter.formatToRupiah(total),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.gold,
+                            color: context.gold,
                           ),
                     ),
                   ],
@@ -89,7 +89,7 @@ class TransactionItem extends StatelessWidget {
                         number != null ? '$number · $time' : time,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppTheme.mutedForeground,
+                              color: context.mutedText,
                             ),
                       ),
                     ),
@@ -97,13 +97,13 @@ class TransactionItem extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppTheme.background,
+                        color: context.appBackground,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         paymentMethod,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: AppTheme.mutedForeground,
+                              color: context.mutedText,
                             ),
                       ),
                     ),

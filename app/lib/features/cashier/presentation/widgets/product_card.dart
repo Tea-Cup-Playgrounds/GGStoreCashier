@@ -60,16 +60,16 @@ class ProductCard extends StatelessWidget {
                     children: [
                       // Background tint
                       Container(
-                        color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F4F0),
+                        color: isDark ? const Color(0xFF1A1A1A) : AppTheme.lightSurfaceElevated,
                       ),
                       product.image != null && product.image!.isNotEmpty
                           ? CachedNetworkImage(
                               imageUrl: ProductService.getProductImageUrl(product.image),
                               fit: BoxFit.cover,
-                              placeholder: (context, url) => const Center(
+                              placeholder: (context, url) => Center(
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: AppTheme.gold,
+                                  color: context.gold,
                                 ),
                               ),
                               errorWidget: (context, url, error) => Image.asset(
@@ -164,7 +164,7 @@ class ProductCard extends StatelessWidget {
                               CurrencyFormatter.formatToRupiah(product.sellPrice),
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    color: AppTheme.gold,
+                                    color: context.gold,
                                     fontWeight: FontWeight.bold,
                                   ),
                             ),
@@ -175,13 +175,13 @@ class ProductCard extends StatelessWidget {
                               duration: const Duration(milliseconds: 150),
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: product.isOutOfStock ? cs.outlineVariant : AppTheme.gold,
+                                color: product.isOutOfStock ? cs.outlineVariant : context.gold,
                                 shape: BoxShape.circle,
                                 boxShadow: product.isOutOfStock
                                     ? null
                                     : [
                                         BoxShadow(
-                                          color: AppTheme.gold.withValues(alpha: 0.4),
+                                          color: context.gold.withValues(alpha: 0.4),
                                           blurRadius: 6,
                                           offset: const Offset(0, 2),
                                         ),

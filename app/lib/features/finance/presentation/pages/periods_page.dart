@@ -94,7 +94,7 @@ class _PeriodsPageState extends ConsumerState<PeriodsPage> {
         error: _error,
         onRetry: _load,
         builder: () => RefreshIndicator(
-          color: AppTheme.gold,
+          color: context.gold,
           onRefresh: _load,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),

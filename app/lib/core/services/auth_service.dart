@@ -246,23 +246,24 @@ class AuthService {
   // Get error message from exception
   static String _getErrorMessage(dynamic error) {
     if (error is DioException) {
-      if (error.response?.data != null && error.response?.data['error'] != null) {
-        return error.response!.data['error'];
-      }
+      final body = error.response?.data;
+      if (body is Map && body['error'] != null) return body['error'].toString();
 
-      switch (error.type) {
-        case DioExceptionType.connectionTimeout:
-        case DioExceptionType.sendTimeout:
-        case DioExceptionType.receiveTimeout:
-          return 'Koneksi timeout. Periksa koneksi internet Anda.';
-        case DioExceptionType.badResponse:
-          return 'Terjadi kesalahan pada server. Coba lagi nanti.';
-        case DioExceptionType.cancel:
-          return 'Permintaan dibatalkan.';
-        case DioExceptionType.unknown:
-          return 'Gagal terhubung ke jaringan. Periksa koneksi Anda.';
-        default:
-          return 'Terjadi kesalahan yang tidak terduga.';
+      // The server could not be reached. Say which address was tried, since "check your internet"
+      // is wrong when the phone is online but the APK points at the wrong server.
+      final unreachable = error.response == null &&
+          (error.type == DioExceptionType.connectionTimeout ||
+              error.type == DioExceptionType.sendTimeout ||
+              error.type == DioExceptionType.receiveTimeout ||
+              error.type == DioExceptionType.connectionError ||
+              error.type == DioExceptionType.unknown);
+      if (unreachable) {
+        if (ApiConfig.isEmulatorOnlyUrl) {
+          return 'Server tidak dapat dijangkau dari HP ini. Aplikasi ini memakai alamat emulator '
+              '(${ApiConfig.apiUrl}). Build ulang APK dengan alamat server yang benar.';
+        }
+        return 'Server tidak merespons (${ApiConfig.apiUrl}). Pastikan server dan ngrok sedang menyala, '
+            'lalu coba lagi.';
       }
     }
     return ErrorHandler.describe(error);

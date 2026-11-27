@@ -181,10 +181,10 @@ class _LandscapeLayout extends ConsumerWidget {
                       onDestinationSelected: (position) => onTap(items[position].branch),
                       backgroundColor: cs.surface,
                       labelType: NavigationRailLabelType.all,
-                      selectedIconTheme: const IconThemeData(color: AppTheme.gold, size: 22),
+                      selectedIconTheme: IconThemeData(color: context.gold, size: 22),
                       unselectedIconTheme: IconThemeData(color: cs.onSurface.withValues(alpha: 0.55), size: 22),
-                      selectedLabelTextStyle: const TextStyle(
-                        color: AppTheme.gold,
+                      selectedLabelTextStyle: TextStyle(
+                        color: context.gold,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -192,7 +192,7 @@ class _LandscapeLayout extends ConsumerWidget {
                         color: cs.onSurface.withValues(alpha: 0.55),
                         fontSize: 11,
                       ),
-                      indicatorColor: AppTheme.gold.withValues(alpha: 0.12),
+                      indicatorColor: context.gold.withValues(alpha: 0.12),
                       destinations: items.map((item) {
                         return NavigationRailDestination(
                           icon: item.badge > 0
@@ -281,7 +281,7 @@ class _BottomNavItem extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? AppTheme.gold.withValues(alpha: 0.1) : Colors.transparent,
+          color: isActive ? context.gold.withValues(alpha: 0.1) : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(

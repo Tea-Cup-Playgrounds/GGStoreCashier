@@ -5,6 +5,13 @@ plugins {
 
 android {
     namespace = "com.example.app"
+
+    // Android's default asset filter drops every file whose name starts with "." (the ".*"
+    // entry), which silently removed the bundled .env (API_BASE_URL) from the APK, so the app
+    // fell back to the emulator-only address. Same default list, minus ".*".
+    androidResources {
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

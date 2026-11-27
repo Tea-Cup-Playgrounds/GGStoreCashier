@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/helper/rupiah_input_formatter.dart';
 import '../../../../core/models/branch.dart';
+import '../../../../core/models/sales.dart' show ShiftSettings;
 import '../../../../core/services/branch_service.dart';
 import '../../../../core/services/connectivity_monitor.dart';
 import '../../../../core/services/location_service.dart';
@@ -22,6 +24,8 @@ class _BranchEditPageState extends ConsumerState<BranchEditPage> {
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _openingCashController = TextEditingController();
+  ShiftSettings _shift = const ShiftSettings();
 
   Branch? _branch;
   bool _isLoading = true;
@@ -41,6 +45,7 @@ class _BranchEditPageState extends ConsumerState<BranchEditPage> {
     _nameController.dispose();
     _addressController.dispose();
     _phoneController.dispose();
+    _openingCashController.dispose();
     super.dispose();
   }
 
@@ -57,6 +62,12 @@ class _BranchEditPageState extends ConsumerState<BranchEditPage> {
           _nameController.text = branch.name;
           _addressController.text = branch.address ?? '';
           _phoneController.text = branch.phone ?? '';
+          _shift = branch.shiftSettings;
+          _openingCashController.text = _shift.openingCash > 0
+              ? RupiahInputFormatter()
+                  .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: _shift.openingCash.round().toString()))
+                  .text
+              : '';
           _isStale = BranchService.lastFetchWasStale;
           _isLoading = false;
         });
@@ -106,6 +117,10 @@ class _BranchEditPageState extends ConsumerState<BranchEditPage> {
         _nameController.text.trim(),
         _addressController.text.trim().isEmpty ? null : _addressController.text.trim(),
         _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
+        settings: {
+          ...?_branch?.settings,
+          'shift': _shift.copyWith(openingCash: RupiahInputFormatter.parseRupiahAsDouble(_openingCashController.text) ?? 0).toJson(),
+        },
       );
       if (mounted) {
         final msg = savedOnline ? 'Cabang berhasil diperbarui' : 'Perubahan disimpan — akan dikirim saat online';
@@ -159,7 +174,7 @@ class _BranchEditPageState extends ConsumerState<BranchEditPage> {
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppTheme.gold))
+          ? Center(child: CircularProgressIndicator(color: context.gold))
           : _error != null
               ? _buildError()
               : _buildForm(cs, isOffline),
@@ -237,19 +252,19 @@ class _BranchEditPageState extends ConsumerState<BranchEditPage> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppTheme.gold.withValues(alpha: 0.08),
+                color: context.gold.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.gold.withValues(alpha: 0.2)),
+                border: Border.all(color: context.gold.withValues(alpha: 0.2)),
               ),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppTheme.gold.withValues(alpha: 0.15),
+                      color: context.gold.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.storefront_outlined, color: AppTheme.gold, size: 24),
+                    child: Icon(Icons.storefront_outlined, color: context.gold, size: 24),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -299,13 +314,13 @@ class _BranchEditPageState extends ConsumerState<BranchEditPage> {
               child: OutlinedButton.icon(
                 onPressed: _isFetchingLocation ? null : _autofillAddress,
                 icon: _isFetchingLocation
-                    ? const SizedBox(
-                        width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.gold))
+                    ? SizedBox(
+                        width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: context.gold))
                     : const Icon(Icons.my_location, size: 18),
                 label: Text(_isFetchingLocation ? 'Mendapatkan lokasi...' : 'Gunakan lokasi saat ini'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.gold,
-                  side: BorderSide(color: AppTheme.gold.withValues(alpha: 0.4)),
+                  foregroundColor: context.gold,
+                  side: BorderSide(color: context.gold.withValues(alpha: 0.4)),
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
@@ -330,6 +345,8 @@ class _BranchEditPageState extends ConsumerState<BranchEditPage> {
               },
             ),
 
+            const SizedBox(height: 32),
+            _shiftSection(cs),
             const SizedBox(height: 40),
 
             CustomButton(
@@ -343,5 +360,70 @@ class _BranchEditPageState extends ConsumerState<BranchEditPage> {
         ),
       ),
     );
+  }
+
+  /// Per-branch shift settings: manual by default, or auto-open at a set time.
+  Widget _shiftSection(ColorScheme cs) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: cs.outlineVariant)),
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(Icons.point_of_sale_outlined, color: context.gold),
+          const SizedBox(width: 10),
+          Text('Shift kasir', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        ]),
+        const SizedBox(height: 4),
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Text(
+            'Shift yang ditutup kasir baru final pukul 00:00, jadi penutupan yang tidak sengaja masih bisa dibatalkan di hari yang sama.',
+            style: text.bodySmall?.copyWith(color: context.mutedText),
+          ),
+        ),
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Buka shift otomatis'),
+          subtitle: Text(_shift.autoOpen
+              ? 'Shift dibuka saat kasir pertama kali membuka kasir setelah jam ${_shift.autoOpenTime}'
+              : 'Mati: kasir membuka shift secara manual'),
+          value: _shift.autoOpen,
+          onChanged: (v) => setState(() => _shift = _shift.copyWith(autoOpen: v)),
+        ),
+        if (_shift.autoOpen)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.schedule_rounded, color: context.mutedText),
+            title: const Text('Jam buka otomatis'),
+            subtitle: const Text('Sekali sehari per kasir'),
+            trailing: OutlinedButton(onPressed: _pickAutoOpenTime, child: Text(_shift.autoOpenTime)),
+          ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: TextInput(
+            controller: _openingCashController,
+            label: 'Modal awal default',
+            hintText: 'Rp0',
+            prefixIcon: Icons.payments_outlined,
+            keyboardType: TextInputType.number,
+            inputFormatters: [RupiahInputFormatter()],
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Future<void> _pickAutoOpenTime() async {
+    final parts = _shift.autoOpenTime.split(':');
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: int.tryParse(parts.first) ?? 8, minute: int.tryParse(parts.last) ?? 0),
+      builder: (ctx, child) => MediaQuery(data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true), child: child!),
+    );
+    if (picked == null) return;
+    final hhmm = '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+    setState(() => _shift = _shift.copyWith(autoOpenTime: hhmm));
   }
 }

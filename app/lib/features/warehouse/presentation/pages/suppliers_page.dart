@@ -76,8 +76,8 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
       floatingActionButton: canManage
           ? FloatingActionButton.extended(
               onPressed: () => _edit(),
-              backgroundColor: AppTheme.gold,
-              foregroundColor: Colors.black,
+              backgroundColor: context.gold,
+              foregroundColor: context.onGold,
               icon: const Icon(Icons.add_rounded),
               label: const Text('Supplier Baru'),
             )
@@ -95,13 +95,13 @@ class _SuppliersPageState extends ConsumerState<SuppliersPage> {
           ),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: AppTheme.gold))
+                ? Center(child: CircularProgressIndicator(color: context.gold))
                 : _error != null
                     ? Center(child: Text(_error!))
                     : visible.isEmpty
                         ? Center(child: Text('Belum ada supplier', style: TextStyle(color: cs.onSurfaceVariant)))
                         : RefreshIndicator(
-                            color: AppTheme.gold,
+                            color: context.gold,
                             onRefresh: _load,
                             child: ListView.separated(
                               padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
@@ -236,7 +236,7 @@ class _SupplierFormSheetState extends State<SupplierFormSheet> {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Aktif'),
                   value: _active,
-                  activeThumbColor: AppTheme.gold,
+                  activeThumbColor: context.gold,
                   onChanged: (v) => setState(() => _active = v),
                 ),
               const SizedBox(height: 16),

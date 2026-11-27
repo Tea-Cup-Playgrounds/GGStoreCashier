@@ -107,7 +107,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView> with TickerProv
             child: Text(
               status,
               textAlign: TextAlign.center,
-              style: TextStyle(color: _printError != null ? AppTheme.destructive : AppTheme.mutedForeground, fontSize: 13),
+              style: TextStyle(color: _printError != null ? AppTheme.destructive : context.mutedText, fontSize: 13),
             ),
           ),
         Row(
@@ -220,14 +220,14 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView> with TickerProv
                       height: 120,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [AppTheme.gold, AppTheme.goldLight],
+                          colors: [context.gold, context.goldLight],
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppTheme.gold.withValues(alpha: 0.4),
+                            color: context.gold.withValues(alpha: 0.4),
                             blurRadius: 30,
                             spreadRadius: 0,
                           ),
@@ -265,7 +265,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView> with TickerProv
                             ? 'Tersimpan di perangkat ini — dikirim ke server otomatis'
                             : 'Transaksi berhasil diselesaikan',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              color: widget.savedOffline ? AppTheme.warning : AppTheme.mutedForeground,
+                              color: widget.savedOffline ? AppTheme.warning : context.mutedText,
                             ),
                         textAlign: TextAlign.center,
                       ),
@@ -285,16 +285,16 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView> with TickerProv
                     width: double.infinity,
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: AppTheme.background,
+                      color: context.appBackground,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppTheme.border),
+                      border: Border.all(color: context.appBorder),
                     ),
                     child: Column(
                       children: [
                         Text(
                           'Total Dibayar',
                           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                color: AppTheme.mutedForeground,
+                                color: context.mutedText,
                               ),
                         ),
                         const SizedBox(height: 8),
@@ -302,7 +302,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView> with TickerProv
                           CurrencyFormatter.formatToRupiah(widget.total),
                           style: Theme.of(context).textTheme.displayMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: AppTheme.gold,
+                                color: context.gold,
                               ),
                         ),
                         if (widget.appliedCoupon != null) ...[
@@ -337,7 +337,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView> with TickerProv
                           Text(
                             widget.saleNumber!,
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: AppTheme.mutedForeground,
+                                  color: context.mutedText,
                                 ),
                           ),
                         ],

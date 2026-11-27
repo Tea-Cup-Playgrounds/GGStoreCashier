@@ -66,9 +66,9 @@ class _QuantityPickerSheetState extends State<_QuantityPickerSheet> {
   }
 
   Widget _fallbackIcon(bool isDark) => Container(
-        color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0EDE6),
-        child: const Center(
-          child: Icon(Icons.shopping_bag_outlined, color: AppTheme.gold, size: 24),
+        color: isDark ? const Color(0xFF2A2A2A) : AppTheme.lightMuted,
+        child: Center(
+          child: Icon(Icons.shopping_bag_outlined, color: context.gold, size: 24),
         ),
       );
 
@@ -138,11 +138,11 @@ class _QuantityPickerSheetState extends State<_QuantityPickerSheet> {
                                 imageUrl: ProductService.getProductImageUrl(widget.imageUrl),
                                 fit: BoxFit.cover,
                                 placeholder: (_, __) => Container(
-                                  color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0EDE6),
-                                  child: const Center(
+                                  color: isDark ? const Color(0xFF2A2A2A) : AppTheme.lightMuted,
+                                  child: Center(
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: AppTheme.gold,
+                                      color: context.gold,
                                     ),
                                   ),
                                 ),
@@ -168,7 +168,7 @@ class _QuantityPickerSheetState extends State<_QuantityPickerSheet> {
                               Text(
                                 CurrencyFormatter.formatToRupiah(widget.unitPrice),
                                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                      color: AppTheme.gold,
+                                      color: context.gold,
                                       fontWeight: FontWeight.w600,
                                     ),
                               ),
@@ -266,9 +266,9 @@ class _QuantityPickerSheetState extends State<_QuantityPickerSheet> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: isDark ? AppTheme.gold.withValues(alpha: 0.07) : AppTheme.gold.withValues(alpha: 0.06),
+                    color: isDark ? context.gold.withValues(alpha: 0.07) : context.gold.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppTheme.gold.withValues(alpha: 0.2)),
+                    border: Border.all(color: context.gold.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -290,7 +290,7 @@ class _QuantityPickerSheetState extends State<_QuantityPickerSheet> {
                       Text(
                         CurrencyFormatter.formatToRupiah(subtotal),
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: AppTheme.gold,
+                              color: context.gold,
                               fontWeight: FontWeight.bold,
                             ),
                       ),
@@ -306,7 +306,7 @@ class _QuantityPickerSheetState extends State<_QuantityPickerSheet> {
                   child: ElevatedButton(
                     onPressed: () => Navigator.of(context).pop(_qty),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.gold,
+                      backgroundColor: context.gold,
                       foregroundColor: isDark ? Colors.black : Colors.white,
                       elevation: 0,
                       shadowColor: Colors.transparent,
@@ -367,20 +367,20 @@ class _QtyButton extends StatelessWidget {
           color: !enabled
               ? cs.surfaceContainerHighest.withValues(alpha: 0.5)
               : isPrimary
-                  ? AppTheme.gold
+                  ? context.gold
                   : cs.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: !enabled
                 ? cs.outlineVariant.withValues(alpha: 0.5)
                 : isPrimary
-                    ? AppTheme.gold
+                    ? context.gold
                     : cs.outlineVariant,
           ),
           boxShadow: enabled && isPrimary
               ? [
                   BoxShadow(
-                    color: AppTheme.gold.withValues(alpha: 0.3),
+                    color: context.gold.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),

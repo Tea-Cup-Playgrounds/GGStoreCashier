@@ -115,7 +115,7 @@ class _StatusCard extends ConsumerWidget {
         ),
       _ when waiting > 0 => (
           Icons.cloud_upload_outlined,
-          AppTheme.gold,
+          context.gold,
           '$waiting menunggu dikirim',
           'Dikirim otomatis setiap menit selama ada koneksi.',
         ),
@@ -322,7 +322,7 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = failed ? AppTheme.destructive : AppTheme.gold;
+    final color = failed ? AppTheme.destructive : context.gold;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(

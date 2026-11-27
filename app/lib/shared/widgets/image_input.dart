@@ -72,9 +72,9 @@ class ImageInputState extends State<ImageInput> {
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'Crop Image',
-            toolbarColor: AppTheme.gold,
+            toolbarColor: context.gold,
             toolbarWidgetColor: Colors.white,
-            activeControlsWidgetColor: AppTheme.gold,
+            activeControlsWidgetColor: context.gold,
             lockAspectRatio: true,
           ),
           IOSUiSettings(
@@ -264,31 +264,31 @@ class ImageInputState extends State<ImageInput> {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         },
         errorBuilder: (_, __, ___) {
-          return const Center(
+          return Center(
             child: Icon(
               Icons.broken_image_outlined,
               size: 40,
-              color: AppTheme.mutedForeground,
+              color: context.mutedText,
             ),
           );
         },
       );
     }
 
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             Icons.cloud_upload_outlined,
             size: 48,
-            color: AppTheme.mutedForeground,
+            color: context.mutedText,
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Text(
             "Ketuk untuk unggah gambar",
             style: TextStyle(
-              color: AppTheme.mutedForeground,
+              color: context.mutedText,
               fontSize: 14,
               fontWeight: FontWeight.w500,
             ),

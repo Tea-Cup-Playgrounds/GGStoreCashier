@@ -103,7 +103,7 @@ class _SuperAdminDashboardPageState extends ConsumerState<SuperAdminDashboardPag
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: () => _load(force: true),
-        color: AppTheme.gold,
+        color: context.gold,
         child: LayoutBuilder(builder: (context, constraints) {
           final wide = constraints.maxWidth >= 840;
           final gap = wide ? 20.0 : 16.0;
@@ -196,10 +196,10 @@ class _Tokens {
   factory _Tokens.of(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return dark
-        ? const _Tokens(AppTheme.card, AppTheme.border, AppTheme.mutedForeground, AppTheme.foreground, AppTheme.goldLight,
-            Color(0xFF262626))
+        ? _Tokens(AppTheme.card, AppTheme.border, context.mutedText, AppTheme.foreground, context.goldLight,
+            const Color(0xFF262626))
         : const _Tokens(AppTheme.lightCard, AppTheme.lightBorder, AppTheme.lightMutedForeground, AppTheme.lightForeground,
-            Color(0xFF7A6200), Color(0xFFEFEBE3));
+            AppTheme.lightGold, AppTheme.lightSecondary);
   }
 }
 
@@ -350,7 +350,7 @@ class _ShareBar extends StatelessWidget {
         value: value.clamp(0, 1).toDouble(),
         minHeight: 6,
         backgroundColor: _Tokens.of(context).track,
-        valueColor: const AlwaysStoppedAnimation(AppTheme.gold),
+        valueColor: AlwaysStoppedAnimation(context.gold),
       ),
     );
   }
@@ -406,9 +406,9 @@ class _Header extends StatelessWidget {
           width: 48,
           height: 48,
           child: refreshing
-              ? const Padding(
-                  padding: EdgeInsets.all(14),
-                  child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.gold),
+              ? Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: context.gold),
                 )
               : IconButton(onPressed: onRefresh, icon: const Icon(Icons.refresh), tooltip: 'Muat ulang'),
         ),
@@ -662,7 +662,7 @@ class _PeriodHeader extends StatelessWidget {
       style: ButtonStyle(
         visualDensity: VisualDensity.standard,
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? AppTheme.gold.withValues(alpha: 0.18) : null,
+          (states) => states.contains(WidgetState.selected) ? context.gold.withValues(alpha: 0.18) : null,
         ),
       ),
     );
@@ -796,7 +796,7 @@ class _TrendChart extends StatelessWidget {
             spots: [for (var i = 0; i < daily.length; i++) FlSpot(i.toDouble(), daily[i].revenue)],
             isCurved: true,
             preventCurveOverShooting: true,
-            color: AppTheme.gold,
+            color: context.gold,
             barWidth: 2.5,
             dotData: FlDotData(show: daily.length <= 7),
             belowBarData: BarAreaData(
@@ -804,7 +804,7 @@ class _TrendChart extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [AppTheme.gold.withValues(alpha: 0.25), AppTheme.gold.withValues(alpha: 0)],
+                colors: [context.gold.withValues(alpha: 0.25), context.gold.withValues(alpha: 0)],
               ),
             ),
           ),
@@ -1006,7 +1006,7 @@ class _DashboardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final base = dark ? const Color(0xFF1A1A1A) : const Color(0xFFEDEAE3);
-    final highlight = dark ? const Color(0xFF262626) : const Color(0xFFF7F5F0);
+    final highlight = dark ? const Color(0xFF262626) : const Color(0xFFF3F4F6);
     Widget block(double height, {double? width, double radius = 16}) => Align(
           alignment: Alignment.centerLeft,
           child: Container(

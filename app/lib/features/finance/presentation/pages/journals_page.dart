@@ -83,8 +83,8 @@ class _JournalsPageState extends ConsumerState<JournalsPage> {
       floatingActionButton: access.can('accounting.post_manual')
           ? FloatingActionButton.extended(
               onPressed: _newManual,
-              backgroundColor: AppTheme.gold,
-              foregroundColor: Colors.black,
+              backgroundColor: context.gold,
+              foregroundColor: context.onGold,
               icon: const Icon(Icons.edit_note_rounded),
               label: const Text('Jurnal Manual'),
             )
@@ -125,7 +125,7 @@ class _JournalsPageState extends ConsumerState<JournalsPage> {
             builder: () => _journals.isEmpty
                 ? Center(child: Text('Tidak ada jurnal', style: TextStyle(color: cs.onSurfaceVariant)))
                 : RefreshIndicator(
-                    color: AppTheme.gold,
+                    color: context.gold,
                     onRefresh: _load,
                     child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
@@ -252,7 +252,7 @@ class _JournalDetailSheetState extends ConsumerState<JournalDetailSheet> {
     String locationCode(int? id) => id == null ? 'Pusat' : (locations.where((l) => l.id == id).firstOrNull?.code ?? '#$id');
     final j = _journal;
     if (_error != null) return Padding(padding: const EdgeInsets.all(16), child: Text(_error!));
-    if (j == null) return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator(color: AppTheme.gold)));
+    if (j == null) return SizedBox(height: 200, child: Center(child: CircularProgressIndicator(color: context.gold)));
     final s = j.summary;
     final canVoid = journalsVoidableHere.contains(s.sourceType) && !s.isVoid && !s.isReversal && access.can('accounting.post_manual', s.locationId);
     final multiLocation = j.lines.map((l) => l.locationId).toSet().length > 1;

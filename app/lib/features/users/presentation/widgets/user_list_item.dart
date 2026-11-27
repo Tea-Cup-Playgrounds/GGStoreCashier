@@ -199,21 +199,21 @@ class UserListItem extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppTheme.gold.withValues(alpha: 0.1),
+        color: context.gold.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: AppTheme.gold.withValues(alpha: 0.2)),
+        border: Border.all(color: context.gold.withValues(alpha: 0.2)),
       ),
       child: Center(
         child: Text(
           user['name']?.toString().substring(0, 1).toUpperCase() ?? 'U',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.gold, fontWeight: FontWeight.bold),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(color: context.gold, fontWeight: FontWeight.bold),
         ),
       ),
     );
   }
 
   Widget _buildRoleBadge(BuildContext context) {
-    final color = roleColor(user['role_code']?.toString());
+    final color = roleColor(context, user['role_code']?.toString());
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(

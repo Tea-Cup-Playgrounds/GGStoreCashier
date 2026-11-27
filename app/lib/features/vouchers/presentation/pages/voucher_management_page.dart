@@ -121,7 +121,7 @@ class _VoucherManagementPageState extends ConsumerState<VoucherManagementPage> {
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: const Text('Tambah'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.gold,
+                  backgroundColor: context.gold,
                   foregroundColor: isDark ? Colors.black : Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -133,7 +133,7 @@ class _VoucherManagementPageState extends ConsumerState<VoucherManagementPage> {
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppTheme.gold))
+          ? Center(child: CircularProgressIndicator(color: context.gold))
           : _error != null
               ? _buildError()
               : _buildList(cs, isDark),
@@ -242,12 +242,12 @@ class _VoucherTile extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: isActive ? AppTheme.gold.withValues(alpha: 0.1) : cs.onSurface.withValues(alpha: 0.06),
+              color: isActive ? context.gold.withValues(alpha: 0.1) : cs.onSurface.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               Icons.local_offer_outlined,
-              color: isActive ? AppTheme.gold : cs.onSurface.withValues(alpha: 0.3),
+              color: isActive ? context.gold : cs.onSurface.withValues(alpha: 0.3),
               size: 20,
             ),
           ),
@@ -265,7 +265,7 @@ class _VoucherTile extends StatelessWidget {
                         voucher.code,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: isActive ? AppTheme.gold : cs.onSurface.withValues(alpha: 0.4),
+                              color: isActive ? context.gold : cs.onSurface.withValues(alpha: 0.4),
                             ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -274,7 +274,7 @@ class _VoucherTile extends StatelessWidget {
                     _badge(
                       context,
                       voucher.discountLabel,
-                      isActive ? AppTheme.gold : cs.onSurface.withValues(alpha: 0.3),
+                      isActive ? context.gold : cs.onSurface.withValues(alpha: 0.3),
                     ),
                     const SizedBox(width: 4),
                     _badge(

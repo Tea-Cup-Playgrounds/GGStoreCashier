@@ -87,7 +87,7 @@ class _SearchableDropdownState<T> extends State<SearchableDropdown<T>> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppTheme.gold, width: 2),
+                  borderSide: BorderSide(color: context.gold, width: 2),
                 ),
                 errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),

@@ -164,9 +164,9 @@ class _AccountCard extends StatelessWidget {
           Container(
             width: 48,
             height: 48,
-            decoration: BoxDecoration(color: AppTheme.gold.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: context.gold.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(12)),
             child: Center(
-              child: Text(_initials, style: text.titleMedium?.copyWith(color: AppTheme.gold, fontWeight: FontWeight.w800)),
+              child: Text(_initials, style: text.titleMedium?.copyWith(color: context.gold, fontWeight: FontWeight.w800)),
             ),
           ),
           const SizedBox(width: 12),
@@ -218,7 +218,7 @@ Future<int?> _pickBranch(BuildContext context) async {
           const ListTile(title: Text('Pilih cabang', style: TextStyle(fontWeight: FontWeight.w600))),
           for (final b in branches)
             ListTile(
-              leading: const Icon(Icons.storefront_outlined, color: AppTheme.gold),
+              leading: Icon(Icons.storefront_outlined, color: context.gold),
               title: Text(b.name),
               subtitle: b.address == null || b.address!.isEmpty ? null : Text(b.address!),
               trailing: const Icon(Icons.chevron_right_rounded),

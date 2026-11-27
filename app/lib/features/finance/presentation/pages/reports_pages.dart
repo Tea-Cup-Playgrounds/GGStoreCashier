@@ -93,7 +93,7 @@ class _ProfitLossPageState extends ConsumerState<ProfitLossPage> {
               FilterChip(
                 label: const Text('Awal tahun s/d bulan ini'),
                 selected: _yearToDate,
-                selectedColor: AppTheme.gold.withValues(alpha: 0.15),
+                selectedColor: context.gold.withValues(alpha: 0.15),
                 onSelected: (v) {
                   setState(() => _yearToDate = v);
                   _load();
@@ -112,7 +112,7 @@ class _ProfitLossPageState extends ConsumerState<ProfitLossPage> {
               final cogs = d.expense.where((r) => (r.code ?? '').startsWith('5-')).toList();
               final operating = d.expense.where((r) => !(r.code ?? '').startsWith('5-')).toList();
               return RefreshIndicator(
-                color: AppTheme.gold,
+                color: context.gold,
                 onRefresh: _load,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -127,7 +127,7 @@ class _ProfitLossPageState extends ConsumerState<ProfitLossPage> {
                         MoneyRow('Laba kotor', d.grossProfit, bold: true),
                         MoneyRow('Beban operasional', -d.operatingExpense),
                         const Divider(),
-                        MoneyRow('Laba bersih', d.netProfit, bold: true, color: d.netProfit < 0 ? AppTheme.destructive : AppTheme.gold),
+                        MoneyRow('Laba bersih', d.netProfit, bold: true, color: d.netProfit < 0 ? AppTheme.destructive : context.gold),
                       ]),
                     ),
                     _RowsCard(title: 'Pendapatan', rows: d.income),
@@ -225,7 +225,7 @@ class _BalanceSheetPageState extends ConsumerState<BalanceSheetPage> {
             builder: () {
               final d = _data!;
               return RefreshIndicator(
-                color: AppTheme.gold,
+                color: context.gold,
                 onRefresh: _load,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -270,7 +270,7 @@ class _RowsCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return SectionCard(
       title: title,
-      trailing: total == null ? null : Text(rp(total!), style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.gold)),
+      trailing: total == null ? null : Text(rp(total!), style: TextStyle(fontWeight: FontWeight.w800, color: context.gold)),
       child: rows.isEmpty
           ? Text('Tidak ada saldo', style: TextStyle(color: cs.onSurfaceVariant))
           : Column(children: [

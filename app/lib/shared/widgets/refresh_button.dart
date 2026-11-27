@@ -13,9 +13,9 @@ class RefreshButton extends StatelessWidget {
         onPressed: refreshController.isAnimating ? null : onRefresh,
         icon: RotationTransition(
           turns: refreshController,
-          child: const Icon(
+          child: Icon(
             Icons.refresh,
-            color: AppTheme.mutedForeground,
+            color: context.mutedText,
           ),
         ));
   }

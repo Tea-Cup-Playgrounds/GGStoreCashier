@@ -80,8 +80,8 @@ class _ReceiptsPageState extends ConsumerState<ReceiptsPage> {
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
               onPressed: () => _open(ReceiptFormPage(location: widget.location)),
-              backgroundColor: AppTheme.gold,
-              foregroundColor: Colors.black,
+              backgroundColor: context.gold,
+              foregroundColor: context.onGold,
               icon: const Icon(Icons.add_rounded),
               label: const Text('Penerimaan Baru'),
             )
@@ -96,7 +96,7 @@ class _ReceiptsPageState extends ConsumerState<ReceiptsPage> {
                 ChoiceChip(
                   label: Text(f.$2),
                   selected: _filter == f.$1,
-                  selectedColor: AppTheme.gold.withValues(alpha: 0.15),
+                  selectedColor: context.gold.withValues(alpha: 0.15),
                   onSelected: (_) {
                     setState(() => _filter = f.$1);
                     _load();
@@ -106,13 +106,13 @@ class _ReceiptsPageState extends ConsumerState<ReceiptsPage> {
           ),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: AppTheme.gold))
+                ? Center(child: CircularProgressIndicator(color: context.gold))
                 : _error != null
                     ? Center(child: Text(_error!))
                     : _receipts.isEmpty
                         ? Center(child: Text('Belum ada penerimaan barang', style: TextStyle(color: cs.onSurfaceVariant)))
                         : RefreshIndicator(
-                            color: AppTheme.gold,
+                            color: context.gold,
                             onRefresh: _load,
                             child: ListView.separated(
                               padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
@@ -176,7 +176,7 @@ class _ReceiptTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(CurrencyFormatter.formatToRupiah(receipt.grandTotal),
-                    style: const TextStyle(color: AppTheme.gold, fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: context.gold, fontWeight: FontWeight.w700)),
                 if (receipt.createdAt != null)
                   Text(DateFormat('dd-MM-yy').format(receipt.createdAt!.toLocal()), style: Theme.of(context).textTheme.labelSmall),
               ],

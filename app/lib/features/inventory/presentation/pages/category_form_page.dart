@@ -147,21 +147,21 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppTheme.gold.withValues(alpha: 0.07),
+                  color: context.gold.withValues(alpha: 0.07),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.gold.withValues(alpha: 0.2)),
+                  border: Border.all(color: context.gold.withValues(alpha: 0.2)),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppTheme.gold.withValues(alpha: 0.15),
+                        color: context.gold.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
                         _isEditing ? Icons.edit_outlined : Icons.add_circle_outline,
-                        color: AppTheme.gold,
+                        color: context.gold,
                         size: 20,
                       ),
                     ),

@@ -121,7 +121,7 @@ class _CategoryManagementPageState extends ConsumerState<CategoryManagementPage>
     final canDelete = canAddEdit;
 
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: AppTheme.gold));
+      return Center(child: CircularProgressIndicator(color: context.gold));
     }
 
     if (_categories.isEmpty) {
@@ -199,7 +199,7 @@ class _CategoryManagementPageState extends ConsumerState<CategoryManagementPage>
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: const Text('Tambah Kategori', style: TextStyle(fontWeight: FontWeight.w600)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.gold,
+                    backgroundColor: context.gold,
                     foregroundColor: isDark ? Colors.black : Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -232,10 +232,10 @@ class _EmptyState extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                  color: AppTheme.gold.withValues(alpha: 0.1),
+                  color: context.gold.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppTheme.gold.withValues(alpha: 0.2))),
-              child: const Icon(Icons.category_outlined, size: 36, color: AppTheme.gold),
+                  border: Border.all(color: context.gold.withValues(alpha: 0.2))),
+              child: Icon(Icons.category_outlined, size: 36, color: context.gold),
             ),
             const SizedBox(height: 20),
             Text('Belum ada kategori',
@@ -253,7 +253,7 @@ class _EmptyState extends StatelessWidget {
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: const Text('Tambah Kategori Pertama', style: TextStyle(fontWeight: FontWeight.w600)),
                   style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.gold,
+                      backgroundColor: context.gold,
                       foregroundColor: isDark ? Colors.black : Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),

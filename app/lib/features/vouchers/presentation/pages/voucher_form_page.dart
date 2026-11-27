@@ -344,8 +344,8 @@ class _VoucherFormPageState extends State<VoucherFormPage> {
                 title: const Text('Aktif'),
                 subtitle: Text(_isActive ? 'Voucher dapat digunakan saat checkout' : 'Voucher dinonaktifkan'),
                 contentPadding: EdgeInsets.zero,
-                activeThumbColor: AppTheme.gold,
-                activeTrackColor: AppTheme.gold.withValues(alpha: 0.3),
+                activeThumbColor: context.gold,
+                activeTrackColor: context.gold.withValues(alpha: 0.3),
               ),
               const SizedBox(height: 24),
 
@@ -375,15 +375,15 @@ class _VoucherFormPageState extends State<VoucherFormPage> {
           border: Border.all(color: cs.outlineVariant),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Row(
+        child: Row(
           children: [
             SizedBox(
               width: 18,
               height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.gold),
+              child: CircularProgressIndicator(strokeWidth: 2, color: context.gold),
             ),
-            SizedBox(width: 12),
-            Text('Memuat pilihan...'),
+            const SizedBox(width: 12),
+            const Text('Memuat pilihan...'),
           ],
         ),
       );

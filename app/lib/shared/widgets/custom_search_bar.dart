@@ -29,10 +29,10 @@ class CustomSearchBar extends StatelessWidget {
         ),
         suffixIcon: controller != null && controller!.text.isNotEmpty
             ? IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.close,
                   size: 18,
-                  color: AppTheme.mutedForeground,
+                  color: context.mutedText,
                 ),
                 onPressed: () {
                   controller!.clear();

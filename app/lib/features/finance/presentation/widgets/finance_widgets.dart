@@ -75,9 +75,9 @@ class FinanceLocationChips extends ConsumerWidget {
       return Align(
         alignment: Alignment.centerLeft,
         child: Chip(
-          avatar: Icon(options.first.$3, size: 16, color: AppTheme.gold),
+          avatar: Icon(options.first.$3, size: 16, color: context.gold),
           label: Text(locations.first.label),
-          side: const BorderSide(color: AppTheme.gold),
+          side: BorderSide(color: context.gold),
         ),
       );
     }
@@ -91,14 +91,14 @@ class FinanceLocationChips extends ConsumerWidget {
           final (id, label, icon) = options[i];
           final selected = id == value;
           return ChoiceChip(
-            avatar: Icon(icon, size: 16, color: selected ? AppTheme.gold : cs.onSurfaceVariant),
+            avatar: Icon(icon, size: 16, color: selected ? context.gold : cs.onSurfaceVariant),
             label: Text(label),
             selected: selected,
             showCheckmark: false,
-            selectedColor: AppTheme.gold.withValues(alpha: 0.15),
-            side: BorderSide(color: selected ? AppTheme.gold : cs.outlineVariant),
+            selectedColor: context.gold.withValues(alpha: 0.15),
+            side: BorderSide(color: selected ? context.gold : cs.outlineVariant),
             labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: selected ? AppTheme.gold : cs.onSurface,
+                  color: selected ? context.gold : cs.onSurface,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
             onSelected: (_) => onChanged(id),
@@ -207,7 +207,7 @@ class AsyncBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator(color: AppTheme.gold));
+    if (loading) return Center(child: CircularProgressIndicator(color: context.gold));
     if (error != null) {
       return Center(
         child: Padding(
@@ -266,7 +266,7 @@ Future<bool> confirmAction(BuildContext context, {required String title, require
       content: Text(message),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-        FilledButton(style: FilledButton.styleFrom(backgroundColor: AppTheme.gold, foregroundColor: Colors.black), onPressed: () => Navigator.pop(ctx, true), child: Text(confirm)),
+        FilledButton(style: FilledButton.styleFrom(backgroundColor: context.gold, foregroundColor: Colors.black), onPressed: () => Navigator.pop(ctx, true), child: Text(confirm)),
       ],
     ),
   );

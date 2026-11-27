@@ -118,7 +118,7 @@ class _MonthlyRecapPageState extends ConsumerState<MonthlyRecapPage> {
               final o = d.omset;
               final a = d.allocation;
               return RefreshIndicator(
-                color: AppTheme.gold,
+                color: context.gold,
                 onRefresh: _load,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),

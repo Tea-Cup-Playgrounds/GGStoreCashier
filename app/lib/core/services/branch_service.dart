@@ -68,12 +68,14 @@ class BranchService {
   /// Update branch fields.
   /// When offline: queues the operation and updates the local cache optimistically.
   /// Returns true if saved online, false if queued for later sync.
+  /// [settings] is the complete settings object (see [Branch.settings]); omit to leave it unchanged.
   static Future<bool> updateBranch(
-      int id, String name, String? address, String? phone) async {
+      int id, String name, String? address, String? phone, {Map<String, dynamic>? settings}) async {
     final body = <String, dynamic>{
       'name': name,
       if (address != null) 'address': address,
       if (phone != null) 'phone': phone,
+      if (settings != null) 'settings': settings,
     };
 
     final isOffline =
@@ -89,6 +91,7 @@ class BranchService {
       currentData['name'] = name;
       currentData['address'] = address;
       currentData['phone'] = phone;
+      if (settings != null) currentData['settings'] = settings;
       await CacheManager.put(cacheKey, currentData,
           ttl: const Duration(minutes: 10));
 

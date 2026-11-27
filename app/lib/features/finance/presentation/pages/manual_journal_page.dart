@@ -321,7 +321,7 @@ class _AccountPickerState extends State<_AccountPicker> {
                 dense: true,
                 title: Text(a.label),
                 subtitle: Text(_typeLabels[a.type] ?? a.type),
-                trailing: a.code == widget.selected ? const Icon(Icons.check, color: AppTheme.gold) : null,
+                trailing: a.code == widget.selected ? Icon(Icons.check, color: context.gold) : null,
                 onTap: () => Navigator.pop(context, a.code),
               );
             },

@@ -71,7 +71,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
                   height: 4,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(2),
-                    color: AppTheme.muted,
+                    color: context.appMuted,
                   ),
                   child: Row(
                     children: List.generate(5, (index) {
@@ -83,7 +83,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(2),
                             color: index < strength.score
-                                ? _getStrengthColor(strength.level)
+                                ? _getStrengthColor(context, strength.level)
                                 : Colors.transparent,
                           ),
                         ),
@@ -96,7 +96,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
               Text(
                 _getStrengthText(strength.level),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: _getStrengthColor(strength.level),
+                  color: _getStrengthColor(context, strength.level),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -122,7 +122,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
         Text(
           'Password requirements:',
           style: textStyle?.copyWith(
-            color: AppTheme.mutedForeground,
+            color: context.mutedText,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -174,13 +174,13 @@ class PasswordStrengthIndicator extends StatelessWidget {
           Icon(
             isMet ? Icons.check_circle : Icons.radio_button_unchecked,
             size: 14,
-            color: isMet ? AppTheme.success : AppTheme.mutedForeground,
+            color: isMet ? AppTheme.success : context.mutedText,
           ),
           const SizedBox(width: 6),
           Text(
             text,
             style: textStyle?.copyWith(
-              color: isMet ? AppTheme.success : AppTheme.mutedForeground,
+              color: isMet ? AppTheme.success : context.mutedText,
             ),
           ),
         ],
@@ -188,16 +188,16 @@ class PasswordStrengthIndicator extends StatelessWidget {
     );
   }
 
-  Color _getStrengthColor(StrengthLevel level) {
+  Color _getStrengthColor(BuildContext context, StrengthLevel level) {
     switch (level) {
       case StrengthLevel.none:
-        return AppTheme.mutedForeground;
+        return context.mutedText;
       case StrengthLevel.weak:
         return AppTheme.destructive;
       case StrengthLevel.medium:
         return AppTheme.warning;
       case StrengthLevel.strong:
-        return AppTheme.gold;
+        return context.gold;
       case StrengthLevel.veryStrong:
         return AppTheme.success;
     }

@@ -24,15 +24,15 @@ class StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isHighlighted ? AppTheme.gold.withValues(alpha: 0.1) : Theme.of(context).colorScheme.secondary,
+        color: isHighlighted ? context.gold.withValues(alpha: 0.1) : Theme.of(context).colorScheme.secondary,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isHighlighted ? AppTheme.gold.withValues(alpha: 0.3) : Theme.of(context).colorScheme.outlineVariant,
+          color: isHighlighted ? context.gold.withValues(alpha: 0.3) : Theme.of(context).colorScheme.outlineVariant,
         ),
         boxShadow: isHighlighted
             ? [
                 BoxShadow(
-                  color: AppTheme.gold.withValues(alpha: 0.1),
+                  color: context.gold.withValues(alpha: 0.1),
                   blurRadius: 20,
                   spreadRadius: 0,
                 ),
@@ -47,13 +47,13 @@ class StatCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: isHighlighted ? AppTheme.gold.withValues(alpha: 0.2) : Theme.of(context).colorScheme.secondary,
+                  color: isHighlighted ? context.gold.withValues(alpha: 0.2) : Theme.of(context).colorScheme.secondary,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
                   icon,
                   size: 20,
-                  color: isHighlighted ? AppTheme.gold : AppTheme.mutedForeground,
+                  color: isHighlighted ? context.gold : context.mutedText,
                 ),
               ),
               const Spacer(),
@@ -99,7 +99,7 @@ class StatCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: isHighlighted ? AppTheme.gold : Theme.of(context).colorScheme.onSecondary,
+                  color: isHighlighted ? context.gold : Theme.of(context).colorScheme.onSecondary,
                 ),
           ),
           const SizedBox(height: 4),

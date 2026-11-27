@@ -97,8 +97,8 @@ class _UnitsPageState extends ConsumerState<UnitsPage> {
       floatingActionButton: canRegister
           ? FloatingActionButton.extended(
               onPressed: _register,
-              backgroundColor: AppTheme.gold,
-              foregroundColor: Colors.black,
+              backgroundColor: context.gold,
+              foregroundColor: context.onGold,
               icon: const Icon(Icons.add_rounded),
               label: const Text('Daftarkan Unit'),
             )
@@ -152,7 +152,7 @@ class _UnitsPageState extends ConsumerState<UnitsPage> {
           ),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: AppTheme.gold))
+                ? Center(child: CircularProgressIndicator(color: context.gold))
                 : _error != null
                     ? Center(child: Text(_error!))
                     : visible.isEmpty
@@ -160,7 +160,7 @@ class _UnitsPageState extends ConsumerState<UnitsPage> {
                             child: Text(_units.isEmpty ? 'Belum ada unit di lokasi ini' : 'Unit tidak ditemukan',
                                 style: TextStyle(color: cs.onSurfaceVariant)))
                         : RefreshIndicator(
-                            color: AppTheme.gold,
+                            color: context.gold,
                             onRefresh: _load,
                             child: ListView.separated(
                               padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
@@ -231,7 +231,7 @@ class _UnitTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(CurrencyFormatter.formatToRupiah(unit.sellPrice),
-                    style: const TextStyle(color: AppTheme.gold, fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: context.gold, fontWeight: FontWeight.w700)),
                 if (unit.unitCost != null)
                   Text('HPP ${CurrencyFormatter.formatToCompactRupiah(unit.unitCost!)}',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),

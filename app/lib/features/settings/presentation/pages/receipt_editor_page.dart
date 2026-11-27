@@ -237,7 +237,7 @@ class _ReceiptEditorPageState extends State<ReceiptEditorPage> with SingleTicker
         actions: [
           TextButton(
             onPressed: _saveConfig,
-            child: const Text('Save', style: TextStyle(color: AppTheme.goldDark, fontWeight: FontWeight.w600)),
+            child: Text('Save', style: TextStyle(color: context.goldDark, fontWeight: FontWeight.w600)),
           ),
         ],
         bottom: TabBar(
@@ -519,7 +519,7 @@ class _LayoutTab extends StatelessWidget {
                       Switch.adaptive(
                         value: s.visible,
                         onChanged: (v) => onToggle(i, v),
-                        activeThumbColor: AppTheme.goldDark,
+                        activeThumbColor: context.goldDark,
                       ),
                       const SizedBox(width: 4),
                       Icon(Icons.drag_handle, color: scheme.onSurface.withValues(alpha: 0.3), size: 20),
@@ -602,7 +602,7 @@ class _PaperSizeDropdown extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
                             color: s.width == PaperWidth.mm58
-                                ? AppTheme.goldDark.withValues(alpha: 0.15)
+                                ? context.goldDark.withValues(alpha: 0.15)
                                 : Colors.blue.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(4),
                           ),
@@ -611,7 +611,7 @@ class _PaperSizeDropdown extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: s.width == PaperWidth.mm58 ? AppTheme.goldDark : Colors.blue,
+                              color: s.width == PaperWidth.mm58 ? context.goldDark : Colors.blue,
                             ),
                           ),
                         ),
@@ -651,7 +651,7 @@ class _RField extends StatelessWidget {
             OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: scheme.outline)),
         focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppTheme.goldDark, width: 1.5)),
+            borderSide: BorderSide(color: context.goldDark, width: 1.5)),
       ),
     );
   }
@@ -676,7 +676,7 @@ class _ToggleTile extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon, color: scheme.onSurface.withValues(alpha: 0.6), size: 20),
         title: Text(label, style: Theme.of(context).textTheme.bodyMedium),
-        trailing: Switch.adaptive(value: value, onChanged: onChanged, activeTrackColor: AppTheme.goldDark),
+        trailing: Switch.adaptive(value: value, onChanged: onChanged, activeTrackColor: context.goldDark),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
         dense: true,
       ),
@@ -709,12 +709,12 @@ class _TaxRateSlider extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppTheme.goldDark.withValues(alpha: 0.12),
+                  color: context.goldDark.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   '${value.toStringAsFixed(1)}%',
-                  style: const TextStyle(color: AppTheme.goldDark, fontWeight: FontWeight.w600, fontSize: 13),
+                  style: TextStyle(color: context.goldDark, fontWeight: FontWeight.w600, fontSize: 13),
                 ),
               ),
             ],
@@ -724,8 +724,8 @@ class _TaxRateSlider extends StatelessWidget {
             min: 0,
             max: 25,
             divisions: 50,
-            activeColor: AppTheme.goldDark,
-            inactiveColor: AppTheme.goldDark.withValues(alpha: 0.2),
+            activeColor: context.goldDark,
+            inactiveColor: context.goldDark.withValues(alpha: 0.2),
             onChanged: onChanged,
           ),
           Row(

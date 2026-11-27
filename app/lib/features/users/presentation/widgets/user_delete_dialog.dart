@@ -36,7 +36,7 @@ class _UserDeleteDialogState extends ConsumerState<UserDeleteDialog> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final badgeColor = roleColor(widget.user['role_code']?.toString());
+    final badgeColor = roleColor(context, widget.user['role_code']?.toString());
 
     return Dialog(
       backgroundColor: cs.surface,
@@ -97,9 +97,9 @@ class _UserDeleteDialogState extends ConsumerState<UserDeleteDialog> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: AppTheme.gold.withValues(alpha: 0.1),
+                      color: context.gold.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppTheme.gold.withValues(alpha: 0.2)),
+                      border: Border.all(color: context.gold.withValues(alpha: 0.2)),
                     ),
                     child: Center(
                       child: Text(
@@ -107,7 +107,7 @@ class _UserDeleteDialogState extends ConsumerState<UserDeleteDialog> {
                         style: Theme.of(context)
                             .textTheme
                             .titleMedium
-                            ?.copyWith(color: AppTheme.gold, fontWeight: FontWeight.bold),
+                            ?.copyWith(color: context.gold, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),

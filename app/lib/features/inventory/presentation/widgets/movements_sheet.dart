@@ -43,7 +43,7 @@ class MovementsSheet extends StatelessWidget {
                 future: CatalogService.getMovements(locationId: location.id, variantId: variantId),
                 builder: (context, snap) {
                   if (snap.connectionState != ConnectionState.done) {
-                    return const Center(child: CircularProgressIndicator(color: AppTheme.gold));
+                    return Center(child: CircularProgressIndicator(color: context.gold));
                   }
                   if (snap.hasError) return Center(child: Text(ErrorHandler.describe(snap.error)));
                   final moves = snap.data!;

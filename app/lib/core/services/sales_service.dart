@@ -31,10 +31,15 @@ class SalesService {
 
   // ── shifts ────────────────────────────────────────────────────────────────
 
-  /// The signed-in cashier's open shift at [locationId], or null.
-  static Future<CashSession?> currentShift(int locationId) async {
+  /// The signed-in cashier's active (open or closing) shift at [locationId]. The server may open
+  /// one automatically when the branch has auto-open on ([CurrentShift.autoOpened]).
+  static Future<CurrentShift> currentShift(int locationId) async {
     final body = await ApiClient.request('GET', '/api/cash-sessions/current', query: {'location_id': locationId});
-    return body['session'] is Map ? CashSession.fromJson(Map<String, dynamic>.from(body['session'] as Map)) : null;
+    return CurrentShift(
+      session: body['session'] is Map ? CashSession.fromJson(Map<String, dynamic>.from(body['session'] as Map)) : null,
+      autoOpened: body['auto_opened'] == true,
+      settings: ShiftSettings.fromJson(body['settings'] is Map ? Map<String, dynamic>.from(body['settings'] as Map) : null),
+    );
   }
 
   static Future<CashSession> getShift(String id) async =>
@@ -45,12 +50,18 @@ class SalesService {
     return ApiClient.one(body, 'session', CashSession.fromJson);
   }
 
-  /// Returns the closed shift (with its cash difference) and the API's message.
-  static Future<(CashSession, String)> closeShift(String id, {required double countedCash, String? note}) async {
+  /// Requests the close: the shift becomes `closing` and is finalized at 00:00 (cancellable until
+  /// then). [immediate] finalizes now. Returns the shift and the API's message.
+  static Future<(CashSession, String)> closeShift(String id, {required double countedCash, String? note, bool immediate = false}) async {
     final body = await ApiClient.request('POST', '/api/cash-sessions/$id/close', data: {
       'counted_cash': countedCash,
       if (note != null && note.isNotEmpty) 'note': note,
+      if (immediate) 'immediate': true,
     });
     return (ApiClient.one(body, 'session', CashSession.fromJson), body['message']?.toString() ?? '');
   }
+
+  /// Undoes a close request before 00:00; the same shift is open again.
+  static Future<CashSession> cancelCloseShift(String id) async =>
+      ApiClient.one(await ApiClient.request('POST', '/api/cash-sessions/$id/cancel-close'), 'session', CashSession.fromJson);
 }

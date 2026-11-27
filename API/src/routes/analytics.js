@@ -215,7 +215,7 @@ router.get('/overview', async (req, res) => {
             pool.execute(
                 `SELECT b.id, b.code, b.name,
                         COALESCE(p.revenue, 0) AS revenue, COALESCE(p.transactions, 0) AS transactions,
-                        (SELECT COUNT(*) FROM cash_sessions cs WHERE cs.location_id = b.id AND cs.status = 'open') AS open_shifts
+                        (SELECT COUNT(*) FROM cash_sessions cs WHERE cs.location_id = b.id AND cs.status IN ('open','closing')) AS open_shifts
                  FROM locations b
                  LEFT JOIN (
                      SELECT s.location_id, ${NET_REVENUE} AS revenue, COUNT(*) AS transactions
@@ -252,8 +252,8 @@ router.get('/overview', async (req, res) => {
                 [from]
             ),
             pool.execute(
-                `SELECT COUNT(*) AS open, COALESCE(SUM(cs.opened_at < NOW() - INTERVAL 12 HOUR), 0) AS overdue
-                 FROM cash_sessions cs WHERE cs.status = 'open'`
+                `SELECT COUNT(*) AS open, COALESCE(SUM(cs.status = 'open' AND cs.opened_at < NOW() - INTERVAL 12 HOUR), 0) AS overdue
+                 FROM cash_sessions cs WHERE cs.status IN ('open','closing')`
             ),
             pool.execute(
                 `SELECT COUNT(*) AS count, COALESCE(SUM(ABS(cs.difference)), 0) AS total

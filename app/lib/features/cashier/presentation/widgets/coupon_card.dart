@@ -30,7 +30,7 @@ class CouponCard extends StatelessWidget {
           color: isApplied ? AppTheme.success.withValues(alpha: 0.1) : Theme.of(context).cardTheme.color,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isApplied ? AppTheme.success : AppTheme.border,
+            color: isApplied ? AppTheme.success : context.appBorder,
           ),
         ),
         child: Row(
@@ -38,12 +38,12 @@ class CouponCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isApplied ? AppTheme.success.withValues(alpha: 0.2) : AppTheme.gold.withValues(alpha: 0.1),
+                color: isApplied ? AppTheme.success.withValues(alpha: 0.2) : context.gold.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
                 isApplied ? Icons.check_circle : Icons.local_offer_outlined,
-                color: isApplied ? AppTheme.success : AppTheme.gold,
+                color: isApplied ? AppTheme.success : context.gold,
                 size: 20,
               ),
             ),
@@ -58,14 +58,14 @@ class CouponCard extends StatelessWidget {
                         code,
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: isApplied ? AppTheme.success : AppTheme.gold,
+                              color: isApplied ? AppTheme.success : context.gold,
                             ),
                       ),
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: isApplied ? AppTheme.success : AppTheme.gold,
+                          color: isApplied ? AppTheme.success : context.gold,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(

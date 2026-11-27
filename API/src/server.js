@@ -16,6 +16,7 @@ const pool = require("./db");
 const { loadAccess } = require("./services/access");
 const { ensureUploadDirs } = require("./utils/upload");
 const { liveEvents } = require("./services/live");
+const { startShiftScheduler } = require("./services/shifts");
 
 // Track ngrok public URL
 let ngrokUrl = null;
@@ -374,6 +375,9 @@ server.listen(PORT, async () => {
   console.log(`Server running on port ${PORT}`);
   console.log(`Socket.IO enabled for real-time updates`);
   console.log(`API Docs: http://localhost:${PORT}/api/docs`);
+
+  // Finalize shifts whose close was requested before today (runs now and every minute).
+  startShiftScheduler();
 
   // Broadcast server-info to docs clients every 10 seconds via Socket.IO
   setInterval(() => {

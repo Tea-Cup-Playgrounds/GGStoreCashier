@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/api_config.dart';
@@ -26,6 +28,22 @@ Future<bool> _isolateProbe(String endpoint) {
       return false;
     }
   });
+}
+
+/// Web version of the probe: a plain request through the browser (subject to the API's CORS rules).
+Future<bool> _webProbe(String endpoint) async {
+  try {
+    final response = await Dio(BaseOptions(
+      connectTimeout: const Duration(seconds: 5),
+      receiveTimeout: const Duration(seconds: 5),
+      headers: {'ngrok-skip-browser-warning': 'true'},
+      validateStatus: (_) => true,
+    )).get<dynamic>(endpoint);
+    final status = response.statusCode ?? 0;
+    return status >= 200 && status < 300;
+  } catch (_) {
+    return false;
+  }
 }
 
 class ConnectivityMonitor {
@@ -83,10 +101,12 @@ class ConnectivityMonitor {
     if (isInitial) _initialProbeComplete = true;
   }
 
-  /// Probes in a separate isolate — zero UI thread impact.
+  /// Probes in a separate isolate — zero UI thread impact. On web, isolates and dart:io's
+  /// HttpClient are unsupported (both throw, which used to report "offline" forever), so the
+  /// browser's own networking is used through Dio instead; it is async and doesn't block the UI.
   Future<ConnectivityStatus> probe() async {
     try {
-      final ok = await _isolateProbe(ApiConfig.testEndpoint);
+      final ok = kIsWeb ? await _webProbe(ApiConfig.testEndpoint) : await _isolateProbe(ApiConfig.testEndpoint);
       return ok ? ConnectivityStatus.online : ConnectivityStatus.offline;
     } catch (_) {
       return ConnectivityStatus.offline;

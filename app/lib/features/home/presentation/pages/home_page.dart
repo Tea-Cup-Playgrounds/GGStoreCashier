@@ -183,8 +183,8 @@ class _HomePageState extends ConsumerState<HomePage>
                 constraints: const BoxConstraints(
                     maxWidth: Breakpoints.maxContentWidth),
                 child: _isLoading
-                    ? const Center(
-                        child: CircularProgressIndicator(color: AppTheme.gold))
+                    ? Center(
+                        child: CircularProgressIndicator(color: context.gold))
                     : _error != null
                         ? _buildError()
                         : _buildContent(
@@ -229,7 +229,7 @@ class _HomePageState extends ConsumerState<HomePage>
             onPressed: _loadDashboard,
             icon: const Icon(Icons.refresh),
             label: const Text('Coba Lagi'),
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.gold),
+            style: ElevatedButton.styleFrom(backgroundColor: context.gold),
           ),
         ],
       ),
@@ -268,7 +268,7 @@ class _HomePageState extends ConsumerState<HomePage>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      AppTheme.gold.withValues(alpha: 0.05),
+                      context.gold.withValues(alpha: 0.05),
                       Colors.transparent,
                     ],
                   ),
@@ -286,7 +286,7 @@ class _HomePageState extends ConsumerState<HomePage>
                               .textTheme
                               .bodyLarge
                               ?.copyWith(
-                                color: AppTheme.mutedForeground,
+                                color: context.mutedText,
                                 fontSize: screenType == ScreenType.tablet
                                     ? 18
                                     : null,
@@ -324,8 +324,8 @@ class _HomePageState extends ConsumerState<HomePage>
                         const SizedBox(width: 8),
                         IconButton(
                           onPressed: _loadDashboard,
-                          icon: const Icon(Icons.refresh,
-                              color: AppTheme.mutedForeground),
+                          icon: Icon(Icons.refresh,
+                              color: context.mutedText),
                           tooltip: 'Refresh',
                         ),
                       ],
@@ -491,11 +491,11 @@ class _HomePageState extends ConsumerState<HomePage>
                               style: Theme.of(context)
                                   .textTheme
                                   .labelLarge
-                                  ?.copyWith(color: AppTheme.gold),
+                                  ?.copyWith(color: context.gold),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(Icons.chevron_right,
-                                size: 16, color: AppTheme.gold),
+                            Icon(Icons.chevron_right,
+                                size: 16, color: context.gold),
                           ],
                         ),
                       ),
@@ -503,12 +503,12 @@ class _HomePageState extends ConsumerState<HomePage>
                   ),
                   const SizedBox(height: 16),
                   if (stats.recentTransactions.isEmpty)
-                    const Center(
+                    Center(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 32),
+                        padding: const EdgeInsets.symmetric(vertical: 32),
                         child: Text(
                           'Belum ada transaksi hari ini',
-                          style: TextStyle(color: AppTheme.mutedForeground),
+                          style: TextStyle(color: context.mutedText),
                         ),
                       ),
                     )

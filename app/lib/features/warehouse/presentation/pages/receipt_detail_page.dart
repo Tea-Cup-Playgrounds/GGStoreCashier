@@ -145,9 +145,9 @@ class _ReceiptDetailPageState extends ConsumerState<ReceiptDetailPage> {
               ),
             ),
       body: r == null
-          ? Center(child: _error != null ? Text(_error!) : const CircularProgressIndicator(color: AppTheme.gold))
+          ? Center(child: _error != null ? Text(_error!) : CircularProgressIndicator(color: context.gold))
           : RefreshIndicator(
-              color: AppTheme.gold,
+              color: context.gold,
               onRefresh: _load,
               child: ListView(
                 padding: const EdgeInsets.all(16),
@@ -270,7 +270,7 @@ class _Total extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(fontWeight: bold ? FontWeight.w800 : FontWeight.w500, color: color ?? (bold ? AppTheme.gold : null));
+    final style = TextStyle(fontWeight: bold ? FontWeight.w800 : FontWeight.w500, color: color ?? (bold ? context.gold : null));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(children: [Text(label, style: style), const Spacer(), Text(CurrencyFormatter.formatToRupiah(value), style: style)]),

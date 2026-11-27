@@ -19,6 +19,8 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The default gold from [colorFor] is the dark-mode shade; use the readable one in light mode.
+    final color = this.color == AppTheme.goldDark ? context.goldDark : this.color;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(

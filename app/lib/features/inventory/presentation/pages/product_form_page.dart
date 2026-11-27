@@ -255,7 +255,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
             ),
             const SizedBox(height: 16),
             if (_loadingRefs)
-              const LinearProgressIndicator(color: AppTheme.gold)
+              LinearProgressIndicator(color: context.gold)
             else ...[
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -305,7 +305,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 title: const Text('Lacak per unit (IMEI / nomor seri)'),
                 subtitle: const Text('Untuk HP, tablet, laptop. Tidak dapat diubah setelah ada stok.'),
                 value: _serialized,
-                activeThumbColor: AppTheme.gold,
+                activeThumbColor: context.gold,
                 onChanged: (v) => setState(() => _serialized = v),
               ),
               if (_serialized)

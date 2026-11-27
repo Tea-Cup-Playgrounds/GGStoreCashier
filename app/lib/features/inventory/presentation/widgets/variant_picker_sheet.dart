@@ -108,7 +108,7 @@ class _VariantPickerSheetState extends State<VariantPickerSheet> {
             const SizedBox(height: 8),
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator(color: AppTheme.gold))
+                  ? Center(child: CircularProgressIndicator(color: context.gold))
                   : _error != null
                       ? Center(child: Text(_error!))
                       : rows.isEmpty
@@ -123,7 +123,7 @@ class _VariantPickerSheetState extends State<VariantPickerSheet> {
                                   contentPadding: EdgeInsets.zero,
                                   leading: Icon(
                                     row.product.isSerialized ? Icons.qr_code_2_rounded : Icons.inventory_2_outlined,
-                                    color: AppTheme.gold,
+                                    color: context.gold,
                                   ),
                                   title: Text(row.label, style: const TextStyle(fontWeight: FontWeight.w600)),
                                   subtitle: Text([

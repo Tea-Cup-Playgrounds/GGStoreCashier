@@ -38,10 +38,10 @@ final assignableRolesProvider = FutureProvider<List<AssignableRole>>((ref) async
 final assignableLocationsProvider = FutureProvider<List<Location>>((ref) => CatalogService.getLocations());
 
 /// Badge colour for a role code.
-Color roleColor(String? code) {
+Color roleColor(BuildContext context, String? code) {
   switch (code) {
     case 'owner':
-      return AppTheme.gold;
+      return context.gold;
     case 'branch_manager':
       return AppTheme.success;
     default:

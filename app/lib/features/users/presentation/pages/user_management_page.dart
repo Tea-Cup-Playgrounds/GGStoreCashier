@@ -116,7 +116,7 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
               IconButton(
                 onPressed: state.isLoading ? null : _reload,
                 icon: state.isLoading
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.gold))
+                    ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: context.gold))
                     : const Icon(Icons.refresh),
               ),
               const SizedBox(width: 8),
@@ -204,7 +204,7 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
     final selfId = ref.watch(authProvider.select((s) => s.user?.id));
 
     if (state.isLoading && state.users.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: AppTheme.gold));
+      return Center(child: CircularProgressIndicator(color: context.gold));
     }
 
     if (state.error != null) {

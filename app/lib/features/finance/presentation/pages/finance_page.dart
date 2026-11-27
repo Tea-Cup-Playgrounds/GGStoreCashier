@@ -129,7 +129,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
         actions: [IconButton(tooltip: 'Muat ulang', onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh_rounded))],
       ),
       body: RefreshIndicator(
-        color: AppTheme.gold,
+        color: context.gold,
         onRefresh: _load,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -142,7 +142,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
                   : Column(children: [
                       if (_profit != null) ...[
                         MoneyRow('Pendapatan', _profit!.totalIncome),
-                        MoneyRow('Laba bersih', _profit!.netProfit, bold: true, color: _profit!.netProfit < 0 ? AppTheme.destructive : AppTheme.gold),
+                        MoneyRow('Laba bersih', _profit!.netProfit, bold: true, color: _profit!.netProfit < 0 ? AppTheme.destructive : context.gold),
                         const Divider(),
                       ],
                       if (_expenses != null) MoneyRow('Biaya bulan ini', _expenses!.total),

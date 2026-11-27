@@ -68,9 +68,13 @@ class CashSessionMethodTotal {
 class CashSession {
   final String id;
   final int locationId;
-  final String status; // open | closed
+  final String status; // open | closing (waiting for 00:00, cancellable) | closed
   final DateTime? openedAt;
   final DateTime? closedAt;
+  final DateTime? closeRequestedAt;
+  final bool autoOpened;
+  /// While closing: counted minus expected if it were finalized now.
+  final double? pendingDifference;
   final String? openedByName;
   final double openingCash;
   final double? countedCash;
@@ -86,6 +90,9 @@ class CashSession {
     required this.status,
     this.openedAt,
     this.closedAt,
+    this.closeRequestedAt,
+    this.autoOpened = false,
+    this.pendingDifference,
     this.openedByName,
     this.openingCash = 0,
     this.countedCash,
@@ -104,6 +111,9 @@ class CashSession {
       status: json['status']?.toString() ?? 'open',
       openedAt: parseDate(json['opened_at']),
       closedAt: parseDate(json['closed_at']),
+      closeRequestedAt: parseDate(json['close_requested_at']),
+      autoOpened: json['auto_opened'] == true || json['auto_opened'] == 1,
+      pendingDifference: parseNullableDouble(json['pending_difference']),
       openedByName: json['opened_by_name'] as String?,
       openingCash: parseDouble(json['opening_cash']),
       countedCash: parseNullableDouble(json['counted_cash']),
@@ -116,6 +126,41 @@ class CashSession {
   }
 
   bool get isOpen => status == 'open';
+  bool get isClosing => status == 'closing';
+  /// Open or waiting for its automatic close at 00:00.
+  bool get isActive => isOpen || isClosing;
+}
+
+/// Per-branch shift settings (locations.settings.shift). Auto-open is off (manual) by default.
+class ShiftSettings {
+  final bool autoOpen;
+  final String autoOpenTime; // HH:MM, server local time
+  final double openingCash;
+
+  const ShiftSettings({this.autoOpen = false, this.autoOpenTime = '08:00', this.openingCash = 0});
+
+  factory ShiftSettings.fromJson(Map<String, dynamic>? json) => ShiftSettings(
+        autoOpen: json?['auto_open'] == true,
+        autoOpenTime: json?['auto_open_time']?.toString() ?? '08:00',
+        openingCash: parseDouble(json?['opening_cash']),
+      );
+
+  Map<String, dynamic> toJson() => {'auto_open': autoOpen, 'auto_open_time': autoOpenTime, 'opening_cash': openingCash};
+
+  ShiftSettings copyWith({bool? autoOpen, String? autoOpenTime, double? openingCash}) => ShiftSettings(
+        autoOpen: autoOpen ?? this.autoOpen,
+        autoOpenTime: autoOpenTime ?? this.autoOpenTime,
+        openingCash: openingCash ?? this.openingCash,
+      );
+}
+
+/// GET /api/cash-sessions/current: the cashier's active shift, whether it was just opened
+/// automatically, and the branch's shift settings.
+class CurrentShift {
+  final CashSession? session;
+  final bool autoOpened;
+  final ShiftSettings settings;
+  const CurrentShift({this.session, this.autoOpened = false, this.settings = const ShiftSettings()});
 }
 
 /// The stored sale as returned after checkout (enough for the receipt / success screen).

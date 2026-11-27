@@ -28,17 +28,22 @@ class AppTheme {
   static const Color warning = Color(0xFFF59E0B);
 
   // ── Light mode palette ────────────────────────────────────────────────────
-  // Warm off-white base — easier on the eyes than pure white
-  static const Color lightBackground = Color(0xFFFAFAF8);
+  // Clean cool-neutral base (slate greys) with a deeper gold accent. The dark-mode gold
+  // (#D4AF37) only reaches ~2:1 contrast on white, so light mode uses [lightGold] (4.6:1,
+  // readable both as gold text on white and as white text on gold).
+  static const Color lightBackground = Color(0xFFF5F6F8);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceElevated = Color(0xFFF5F4F0);
+  static const Color lightSurfaceElevated = Color(0xFFF0F2F5);
   static const Color lightCard = Color(0xFFFFFFFF);
-  static const Color lightSecondary = Color(0xFFF0EDE6);
-  static const Color lightBorder = Color(0xFFE2DDD5);
+  static const Color lightSecondary = Color(0xFFEEF0F3);
+  static const Color lightBorder = Color(0xFFE3E6EB);
   static const Color lightInput = Color(0xFFFFFFFF);
-  static const Color lightForeground = Color(0xFF1A1A1A);
-  static const Color lightMutedForeground = Color(0xFF6B6560);
-  static const Color lightMuted = Color(0xFFF0EDE6);
+  static const Color lightForeground = Color(0xFF16181D);
+  static const Color lightMutedForeground = Color(0xFF5B6270);
+  static const Color lightMuted = Color(0xFFEEF0F3);
+  static const Color lightGold = Color(0xFF94700C);
+  static const Color lightGoldSoft = Color(0xFFC29A2A);
+  static const Color lightGoldContainer = Color(0xFFFBF4DF);
 
   // ── Shared dark text theme ─────────────────────────────────────────────────
   static TextTheme get textTheme => TextTheme(
@@ -196,32 +201,32 @@ class AppTheme {
         useMaterial3: true,
         brightness: Brightness.light,
         colorScheme: const ColorScheme.light(
-          primary: gold,
+          primary: lightGold,
           onPrimary: Colors.white,
-          primaryContainer: Color(0xFFFDF3C8),
-          onPrimaryContainer: Color(0xFF5C4A00),
+          primaryContainer: lightGoldContainer,
+          onPrimaryContainer: Color(0xFF4A3800),
           secondary: lightSecondary,
           onSecondary: lightForeground,
-          secondaryContainer: Color(0xFFEDE9E0),
+          secondaryContainer: Color(0xFFE9ECF0),
           onSecondaryContainer: lightForeground,
           surface: lightSurface,
           onSurface: lightForeground,
           surfaceContainerLowest: Color(0xFFFFFFFF),
           surfaceContainerLow: lightBackground,
           surfaceContainer: lightSurfaceElevated,
-          surfaceContainerHigh: Color(0xFFECEAE3),
-          surfaceContainerHighest: Color(0xFFE5E2D9),
+          surfaceContainerHigh: Color(0xFFE9ECF0),
+          surfaceContainerHighest: Color(0xFFE2E6EB),
           onSurfaceVariant: lightMutedForeground,
           error: destructive,
           onError: Colors.white,
           errorContainer: Color(0xFFFFDAD6),
           onErrorContainer: Color(0xFF93000A),
           outline: lightBorder,
-          outlineVariant: Color(0xFFD4CFC7),
-          inverseSurface: Color(0xFF1A1A1A),
-          onInverseSurface: Color(0xFFF5F3EE),
+          outlineVariant: Color(0xFFD5D9E0),
+          inverseSurface: Color(0xFF1E2127),
+          onInverseSurface: Color(0xFFF3F4F6),
           inversePrimary: goldLight,
-          shadow: Color(0x1A000000),
+          shadow: Color(0x14101828),
           scrim: Color(0x33000000),
         ),
         scaffoldBackgroundColor: lightBackground,
@@ -231,8 +236,8 @@ class AppTheme {
           foregroundColor: lightForeground,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          shadowColor: const Color(0x0D000000),
-          scrolledUnderElevation: 1,
+          shadowColor: const Color(0x0F101828),
+          scrolledUnderElevation: 0.5,
           titleTextStyle: GoogleFonts.inter(
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -256,7 +261,7 @@ class AppTheme {
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: gold,
+            backgroundColor: lightGold,
             foregroundColor: Colors.white,
             elevation: 0,
             shadowColor: Colors.transparent,
@@ -277,7 +282,7 @@ class AppTheme {
         ),
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
-            foregroundColor: goldDark,
+            foregroundColor: lightGold,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
           ),
@@ -295,7 +300,7 @@ class AppTheme {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: gold, width: 2),
+            borderSide: const BorderSide(color: lightGold, width: 2),
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
@@ -308,11 +313,11 @@ class AppTheme {
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           hintStyle: GoogleFonts.inter(color: lightMutedForeground, fontSize: 14),
           labelStyle: GoogleFonts.inter(color: lightMutedForeground, fontSize: 14),
-          floatingLabelStyle: GoogleFonts.inter(color: gold, fontSize: 12),
+          floatingLabelStyle: GoogleFonts.inter(color: lightGold, fontSize: 12),
         ),
         bottomNavigationBarTheme: const BottomNavigationBarThemeData(
           backgroundColor: lightSurface,
-          selectedItemColor: gold,
+          selectedItemColor: lightGold,
           unselectedItemColor: lightMutedForeground,
           type: BottomNavigationBarType.fixed,
           elevation: 4,
@@ -332,28 +337,28 @@ class AppTheme {
         ),
         switchTheme: SwitchThemeData(
           thumbColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) return gold;
-            return const Color(0xFFB0A99E);
+            if (states.contains(WidgetState.selected)) return Colors.white;
+            return const Color(0xFF9AA1AD);
           }),
           trackColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
-              return const Color(0xFFFDF3C8);
+              return lightGold;
             }
-            return const Color(0xFFE2DDD5);
+            return const Color(0xFFE3E6EB);
           }),
           trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
         ),
         checkboxTheme: CheckboxThemeData(
           fillColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) return gold;
+            if (states.contains(WidgetState.selected)) return lightGold;
             return Colors.transparent;
           }),
           checkColor: WidgetStateProperty.all(Colors.white),
-          side: const BorderSide(color: lightBorder, width: 1.5),
+          side: const BorderSide(color: Color(0xFFB8BEC8), width: 1.5),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
         snackBarTheme: SnackBarThemeData(
-          backgroundColor: lightForeground,
+          backgroundColor: const Color(0xFF1E2127),
           contentTextStyle: GoogleFonts.inter(color: Colors.white, fontSize: 14),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           behavior: SnackBarBehavior.floating,
@@ -362,7 +367,7 @@ class AppTheme {
         dialogTheme: DialogThemeData(
           backgroundColor: lightSurface,
           elevation: 8,
-          shadowColor: const Color(0x1A000000),
+          shadowColor: const Color(0x1A101828),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           titleTextStyle: GoogleFonts.inter(
             fontSize: 18,
@@ -377,7 +382,7 @@ class AppTheme {
         popupMenuTheme: PopupMenuThemeData(
           color: lightSurface,
           elevation: 4,
-          shadowColor: const Color(0x1A000000),
+          shadowColor: const Color(0x1A101828),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
             side: const BorderSide(color: lightBorder),
@@ -385,17 +390,39 @@ class AppTheme {
           textStyle: GoogleFonts.inter(fontSize: 14, color: lightForeground),
         ),
         progressIndicatorTheme: const ProgressIndicatorThemeData(
-          color: gold,
-          linearTrackColor: Color(0xFFF0EDE6),
+          color: lightGold,
+          linearTrackColor: lightSecondary,
         ),
         tabBarTheme: TabBarThemeData(
-          labelColor: gold,
+          labelColor: lightGold,
           unselectedLabelColor: lightMutedForeground,
-          indicatorColor: gold,
+          indicatorColor: lightGold,
           indicatorSize: TabBarIndicatorSize.label,
           labelStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
           unselectedLabelStyle: GoogleFonts.inter(fontSize: 14),
           dividerColor: lightBorder,
         ),
       );
+}
+
+/// Theme-aware versions of the colors widgets used to hardcode from [AppTheme]. Dark mode gets
+/// the original dark values unchanged; light mode gets the light palette.
+extension AppColors on BuildContext {
+  bool get isLightMode => Theme.of(this).brightness == Brightness.light;
+
+  /// Accent for text, icons, borders and fills.
+  Color get gold => isLightMode ? AppTheme.lightGold : AppTheme.gold;
+  Color get goldLight => isLightMode ? AppTheme.lightGoldSoft : AppTheme.goldLight;
+  Color get goldDark => isLightMode ? AppTheme.lightGold : AppTheme.goldDark;
+
+  /// Text/icon color placed on a [gold] fill.
+  Color get onGold => isLightMode ? Colors.white : Colors.black;
+
+  Color get mutedText => isLightMode ? AppTheme.lightMutedForeground : AppTheme.mutedForeground;
+  Color get appBackground => isLightMode ? AppTheme.lightBackground : AppTheme.background;
+  Color get appSurface => isLightMode ? AppTheme.lightSurface : AppTheme.surface;
+  Color get appCard => isLightMode ? AppTheme.lightCard : AppTheme.card;
+  Color get appForeground => isLightMode ? AppTheme.lightForeground : AppTheme.foreground;
+  Color get appMuted => isLightMode ? AppTheme.lightMuted : AppTheme.muted;
+  Color get appBorder => isLightMode ? AppTheme.lightBorder : AppTheme.border;
 }

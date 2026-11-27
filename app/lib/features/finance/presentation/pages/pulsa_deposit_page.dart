@@ -80,8 +80,8 @@ class _PulsaDepositPageState extends ConsumerState<PulsaDepositPage> {
       floatingActionButton: canTopUp
           ? FloatingActionButton.extended(
               onPressed: _topUp,
-              backgroundColor: AppTheme.gold,
-              foregroundColor: Colors.black,
+              backgroundColor: context.gold,
+              foregroundColor: context.onGold,
               icon: const Icon(Icons.add_card_rounded),
               label: const Text('Top Up'),
             )
@@ -128,7 +128,7 @@ class _PulsaDepositPageState extends ConsumerState<PulsaDepositPage> {
               final toppedUp = d.topUps.where((t) => !t.isVoid).fold<double>(0, (s, t) => s + t.amount);
               final used = d.usage.fold<double>(0, (s, u) => s + u.used);
               return RefreshIndicator(
-                color: AppTheme.gold,
+                color: context.gold,
                 onRefresh: _load,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
@@ -137,7 +137,7 @@ class _PulsaDepositPageState extends ConsumerState<PulsaDepositPage> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('Saldo deposit sekarang', style: TextStyle(color: cs.onSurfaceVariant)),
                         Text(rp(d.balance),
-                            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: d.balance < 0 ? AppTheme.destructive : AppTheme.gold)),
+                            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: d.balance < 0 ? AppTheme.destructive : context.gold)),
                         if (d.balance < 0) const Text('Minus: catat top up yang belum masuk', style: TextStyle(color: AppTheme.destructive)),
                         const Divider(height: 20),
                         MoneyRow('Top up tahun $_year', toppedUp),

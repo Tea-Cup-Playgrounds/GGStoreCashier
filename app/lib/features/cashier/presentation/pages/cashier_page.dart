@@ -40,6 +40,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:gg_store_cashier/core/services/error_handler.dart';
+import 'package:gg_store_cashier/shared/utils/snackbar_service.dart';
 enum CashierView { products, cart, coupon, success }
 
 class CashierPage extends ConsumerStatefulWidget {
@@ -69,6 +70,7 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
   int? _loadedLocationId;
   List<PaymentMethod> _methods = [];
   CashSession? _shift;
+  ShiftSettings _shiftSettings = const ShiftSettings();
   ProviderSubscription<Location?>? _locationSub;
 
   // Products state
@@ -162,8 +164,16 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
 
   Future<void> _loadShift(int locationId) async {
     try {
-      final shift = await SalesService.currentShift(locationId);
-      if (mounted) setState(() => _shift = shift);
+      final current = await SalesService.currentShift(locationId);
+      if (!mounted) return;
+      setState(() {
+        _shift = current.session;
+        _shiftSettings = current.settings;
+      });
+      final s = current.session;
+      if (current.autoOpened && s != null) {
+        SnackBarService.success('Shift dibuka otomatis — modal awal ${CurrencyFormatter.formatToRupiah(s.openingCash)}');
+      }
     } catch (_) {
       // Shifts are optional; selling continues without one.
     }
@@ -172,8 +182,36 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
   Future<void> _openShiftSheet() async {
     final location = ref.read(cashierLocationProvider);
     if (location == null) return;
-    final (changed, session) = await ShiftSheet.show(context, locationId: location.id, session: _shift);
+    final (changed, session) =
+        await ShiftSheet.show(context, locationId: location.id, session: _shift, settings: _shiftSettings);
     if (changed && mounted) setState(() => _shift = session);
+  }
+
+  /// The shift is waiting for its automatic close at 00:00, so selling is paused. Offers to cancel
+  /// the close and continue in the same shift. Returns true when selling may go on.
+  Future<bool> _resumeClosingShift() async {
+    final resume = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Shift sedang ditutup'),
+        content: const Text('Shift Anda menunggu tutup otomatis pukul 00:00, jadi penjualan dijeda. '
+            'Batalkan penutupan untuk melanjutkan berjualan di shift yang sama?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Nanti')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Batalkan penutupan')),
+        ],
+      ),
+    );
+    if (resume != true) return false;
+    try {
+      final s = await SalesService.cancelCloseShift(_shift!.id);
+      if (mounted) setState(() => _shift = s);
+      SnackBarService.success('Penutupan dibatalkan, shift dilanjutkan');
+      return true;
+    } catch (e) {
+      SnackBarService.error(ErrorHandler.describe(e));
+      return false;
+    }
   }
 
   void _toast(String message, {bool error = false}) {
@@ -509,6 +547,14 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
       _toast('Anda belum ditugaskan ke cabang untuk berjualan', error: true);
       return;
     }
+    if (_shift != null && _shift!.isClosing && _shift!.locationId == location.id) {
+      if (ConnectivityMonitor.instance.currentStatus == ConnectivityStatus.offline) {
+        // Cancelling the close needs the server; never block a sale for it.
+        _toast('Shift sedang ditutup dan sedang offline — transaksi ini dicatat tanpa shift');
+      } else if (!await _resumeClosingShift()) {
+        return;
+      }
+    }
     final offline = ConnectivityMonitor.instance.currentStatus == ConnectivityStatus.offline;
     final lines = _cart.map((i) => i.toSaleLine()).toList();
     final voucherCode = _appliedCoupon?['code'] as String?;
@@ -819,12 +865,14 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
               ),
             ),
           IconButton(
-            tooltip: _shift?.isOpen == true ? 'Shift berjalan' : 'Buka shift',
+            tooltip: _shift?.isClosing == true
+                ? 'Shift menunggu tutup otomatis (00:00)'
+                : (_shift?.isOpen == true ? 'Shift berjalan' : 'Buka shift'),
             onPressed: _openShiftSheet,
             icon: Badge(
-              isLabelVisible: _shift?.isOpen == true,
+              isLabelVisible: _shift?.isActive == true,
               smallSize: 8,
-              backgroundColor: AppTheme.success,
+              backgroundColor: _shift?.isClosing == true ? AppTheme.warning : AppTheme.success,
               child: const Icon(Icons.point_of_sale_outlined),
             ),
           ),
@@ -842,8 +890,8 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
                     top: 8,
                     child: Container(
                       padding: const EdgeInsets.all(2),
-                      decoration: const BoxDecoration(
-                        color: AppTheme.gold,
+                      decoration: BoxDecoration(
+                        color: context.gold,
                         shape: BoxShape.circle,
                       ),
                       constraints: const BoxConstraints(
@@ -917,13 +965,13 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
                   // Products Grid
                   Expanded(
                     child: _isLoadingProducts
-                        ? const Center(
+                        ? Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                CircularProgressIndicator(color: AppTheme.gold),
-                                SizedBox(height: 16),
-                                Text('Memuat produk...'),
+                                CircularProgressIndicator(color: context.gold),
+                                const SizedBox(height: 16),
+                                const Text('Memuat produk...'),
                               ],
                             ),
                           )
@@ -956,15 +1004,15 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
                                         Icon(
                                           Icons.inventory_2_outlined,
                                           size: 64,
-                                          color: AppTheme.mutedForeground.withValues(alpha: 0.5),
+                                          color: context.mutedText.withValues(alpha: 0.5),
                                         ),
                                         const SizedBox(height: 16),
                                         Text(
                                           _searchController.text.isNotEmpty
                                               ? 'Produk tidak ditemukan'
                                               : 'Belum ada produk',
-                                          style: const TextStyle(
-                                            color: AppTheme.mutedForeground,
+                                          style: TextStyle(
+                                            color: context.mutedText,
                                             fontSize: 18,
                                           ),
                                         ),
@@ -1029,7 +1077,7 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
                           Text(
                             '${_cart.fold(0, (sum, item) => sum + item.quantity)} item',
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: AppTheme.mutedForeground,
+                                  color: context.mutedText,
                                 ),
                           ),
                       ],
@@ -1046,13 +1094,13 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
                                 Icon(
                                   Icons.shopping_cart_outlined,
                                   size: 64,
-                                  color: AppTheme.mutedForeground.withValues(alpha: 0.5),
+                                  color: context.mutedText.withValues(alpha: 0.5),
                                 ),
                                 const SizedBox(height: 16),
-                                const Text(
+                                Text(
                                   'Keranjang kosong',
                                   style: TextStyle(
-                                    color: AppTheme.mutedForeground,
+                                    color: context.mutedText,
                                     fontSize: 18,
                                   ),
                                 ),
@@ -1114,7 +1162,7 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
                             Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: AppTheme.muted.withValues(alpha: 0.2),
+                                color: context.appMuted.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Column(
@@ -1164,7 +1212,7 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
                                         CurrencyFormatter.formatToRupiah(_total),
                                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                               fontWeight: FontWeight.bold,
-                                              color: AppTheme.gold,
+                                              color: context.gold,
                                               fontSize: 24,
                                             ),
                                       ),
@@ -1281,7 +1329,7 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircularProgressIndicator(color: AppTheme.gold),
+            CircularProgressIndicator(color: context.gold),
             const SizedBox(height: 16),
             Text(
               'Memuat produk...',
@@ -1378,13 +1426,13 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
                       Icon(
                         Icons.shopping_cart_outlined,
                         size: 64,
-                        color: AppTheme.mutedForeground.withValues(alpha: 0.5),
+                        color: context.mutedText.withValues(alpha: 0.5),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         'Keranjang kosong',
                         style: TextStyle(
-                          color: AppTheme.mutedForeground,
+                          color: context.mutedText,
                           fontSize: 18,
                         ),
                       ),
@@ -1514,7 +1562,7 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
                           CurrencyFormatter.formatToRupiah(_total),
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: AppTheme.gold,
+                                color: context.gold,
                               ),
                         ),
                       ],
@@ -1531,9 +1579,9 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
                 child: ElevatedButton(
                   onPressed: _isProcessingPayment ? null : _processPayment,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.gold,
+                    backgroundColor: context.gold,
                     foregroundColor: Theme.of(context).brightness == Brightness.dark ? Colors.black : Colors.white,
-                    disabledBackgroundColor: AppTheme.gold.withValues(alpha: 0.4),
+                    disabledBackgroundColor: context.gold.withValues(alpha: 0.4),
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),

@@ -25,14 +25,14 @@ class LocationSelector extends ConsumerWidget {
           final selected = location.id == current?.id;
           return ChoiceChip(
             avatar: Icon(location.isWarehouse ? Icons.warehouse_outlined : Icons.storefront_outlined,
-                size: 16, color: selected ? AppTheme.gold : cs.onSurfaceVariant),
+                size: 16, color: selected ? context.gold : cs.onSurfaceVariant),
             label: Text(location.label),
             selected: selected,
             showCheckmark: false,
-            selectedColor: AppTheme.gold.withValues(alpha: 0.15),
-            side: BorderSide(color: selected ? AppTheme.gold : cs.outlineVariant),
+            selectedColor: context.gold.withValues(alpha: 0.15),
+            side: BorderSide(color: selected ? context.gold : cs.outlineVariant),
             labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: selected ? AppTheme.gold : cs.onSurface,
+                  color: selected ? context.gold : cs.onSurface,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
             onSelected: (_) => ref.read(selectedInventoryLocationProvider.notifier).state = location.id,

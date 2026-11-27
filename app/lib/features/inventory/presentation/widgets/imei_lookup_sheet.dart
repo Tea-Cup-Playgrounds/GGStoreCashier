@@ -80,9 +80,9 @@ class _ImeiLookupSheetState extends State<ImeiLookupSheet> {
           ),
           const SizedBox(height: 12),
           if (_loading)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator(color: AppTheme.gold)),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator(color: context.gold)),
             )
           else if (_results != null && _results!.isEmpty)
             Padding(
@@ -111,7 +111,7 @@ class _ImeiLookupSheetState extends State<ImeiLookupSheet> {
                     ].join('\n')),
                     isThreeLine: true,
                     trailing: Text(CurrencyFormatter.formatToRupiah(u.sellPrice),
-                        style: const TextStyle(color: AppTheme.gold, fontWeight: FontWeight.w700)),
+                        style: TextStyle(color: context.gold, fontWeight: FontWeight.w700)),
                   );
                 },
               ),

@@ -85,8 +85,8 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
               onPressed: _create,
-              backgroundColor: AppTheme.gold,
-              foregroundColor: Colors.black,
+              backgroundColor: context.gold,
+              foregroundColor: context.onGold,
               icon: const Icon(Icons.add_rounded),
               label: const Text('Catat Biaya'),
             )
@@ -119,14 +119,14 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
             builder: () {
               final d = data!;
               return RefreshIndicator(
-                color: AppTheme.gold,
+                color: context.gold,
                 onRefresh: _load,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
                   children: [
                     SectionCard(
                       title: 'Total biaya ${monthLabel(_month)}',
-                      trailing: Text(rp(d.total), style: const TextStyle(color: AppTheme.gold, fontWeight: FontWeight.w800)),
+                      trailing: Text(rp(d.total), style: TextStyle(color: context.gold, fontWeight: FontWeight.w800)),
                       child: d.byCategory.isEmpty
                           ? Text('Belum ada biaya', style: TextStyle(color: cs.onSurfaceVariant))
                           : Column(children: [for (final (category, amount) in d.byCategory) MoneyRow(category, amount)]),
@@ -179,7 +179,7 @@ class _ExpenseTile extends StatelessWidget {
             ),
             Text(rp(x.amount),
                 style: TextStyle(
-                  color: x.isVoid ? cs.onSurfaceVariant : AppTheme.gold,
+                  color: x.isVoid ? cs.onSurfaceVariant : context.gold,
                   fontWeight: FontWeight.w700,
                   decoration: x.isVoid ? TextDecoration.lineThrough : null,
                 )),
@@ -393,14 +393,14 @@ class _ExpenseDetailSheetState extends State<ExpenseDetailSheet> {
       child: _error != null
           ? Text(_error!)
           : x == null
-              ? const SizedBox(height: 160, child: Center(child: CircularProgressIndicator(color: AppTheme.gold)))
+              ? SizedBox(height: 160, child: Center(child: CircularProgressIndicator(color: context.gold)))
               : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Row(children: [
                     Expanded(child: Text(x.number, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
                     StatusBadge(x.isVoid ? 'Dibatalkan' : 'Tercatat', color: x.isVoid ? AppTheme.destructive : AppTheme.success),
                   ]),
                   const SizedBox(height: 8),
-                  Text(rp(x.amount), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppTheme.gold)),
+                  Text(rp(x.amount), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: context.gold)),
                   const SizedBox(height: 12),
                   row('Kategori', '${x.accountCode} ${x.accountName}'),
                   row('Tanggal', dayLabel(x.date)),

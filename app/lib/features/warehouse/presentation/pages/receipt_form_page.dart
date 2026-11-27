@@ -390,7 +390,7 @@ class _ReceiptFormPageState extends State<ReceiptFormPage> {
                 Row(children: [
                   Checkbox(
                     value: line.ppn,
-                    activeColor: AppTheme.gold,
+                    activeColor: context.gold,
                     onChanged: (v) => setState(() => line.ppn = v ?? false),
                   ),
                   const Text('PPN 11%'),
@@ -467,7 +467,7 @@ class _TotalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = bold ? const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.gold) : null;
+    final style = bold ? TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: context.gold) : null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(children: [

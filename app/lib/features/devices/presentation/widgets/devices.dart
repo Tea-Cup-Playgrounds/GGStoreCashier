@@ -23,7 +23,7 @@ class Devices extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color statusColor = isConnected ? AppTheme.success : AppTheme.mutedForeground;
+    final Color statusColor = isConnected ? AppTheme.success : context.mutedText;
     final String statusText = isConnected ? 'Connected' : 'Disconnected';
     final String actionText = isConnected ? 'Disconnect' : 'Connect';
 
@@ -43,7 +43,7 @@ class Devices extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: isPaired ? AppTheme.success : AppTheme.gold,
+                  color: isPaired ? AppTheme.success : context.gold,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Center(
@@ -99,10 +99,10 @@ class Devices extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onPressed,
               style: ElevatedButton.styleFrom(
-                backgroundColor: isPaired ? Theme.of(context).colorScheme.outlineVariant : AppTheme.goldDark,
-                foregroundColor: isPaired ? AppTheme.foreground : AppTheme.background,
+                backgroundColor: isPaired ? Theme.of(context).colorScheme.outlineVariant : context.goldDark,
+                foregroundColor: isPaired ? context.appForeground : (context.isLightMode ? Colors.white : AppTheme.background),
                 overlayColor:
-                    isPaired ? AppTheme.foreground.withValues(alpha: 0.1) : AppTheme.background.withValues(alpha: 0.2),
+                    isPaired ? context.appForeground.withValues(alpha: 0.1) : (context.isLightMode ? Colors.white : AppTheme.background).withValues(alpha: 0.2),
                 elevation: 0,
               ),
               child: Text(actionText),

@@ -89,10 +89,10 @@ class InventoryHeader extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
-            color: isSelected ? AppTheme.gold.withValues(alpha: 0.12) : Colors.transparent,
+            color: isSelected ? context.gold.withValues(alpha: 0.12) : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: isSelected ? AppTheme.gold : cs.outlineVariant,
+              color: isSelected ? context.gold : cs.outlineVariant,
               width: isSelected ? 1.5 : 1,
             ),
           ),
@@ -105,7 +105,7 @@ class InventoryHeader extends StatelessWidget {
                 label,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                      color: isSelected ? AppTheme.gold : cs.onSurfaceVariant,
+                      color: isSelected ? context.gold : cs.onSurfaceVariant,
                     ),
               ),
             ),
@@ -152,7 +152,7 @@ class InventoryHeader extends StatelessWidget {
                 context,
                 'Total Produk',
                 '$totalItems',
-                AppTheme.gold,
+                context.gold,
                 Icons.inventory_2_outlined,
               ),
               const SizedBox(width: 8),

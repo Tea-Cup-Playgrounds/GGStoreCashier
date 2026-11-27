@@ -84,19 +84,19 @@ class _CouponPageState extends State<CouponPage> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppTheme.gold.withValues(alpha: 0.07),
+                color: context.gold.withValues(alpha: 0.07),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.gold.withValues(alpha: 0.2)),
+                border: Border.all(color: context.gold.withValues(alpha: 0.2)),
               ),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppTheme.gold.withValues(alpha: 0.15),
+                      color: context.gold.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.local_offer_outlined, color: AppTheme.gold, size: 20),
+                    child: Icon(Icons.local_offer_outlined, color: context.gold, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -145,7 +145,7 @@ class _CouponPageState extends State<CouponPage> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppTheme.gold, width: 2),
+                        borderSide: BorderSide(color: context.gold, width: 2),
                       ),
                       errorText: _error,
                       errorMaxLines: 2,

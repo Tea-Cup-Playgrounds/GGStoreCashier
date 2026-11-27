@@ -82,8 +82,8 @@ class _TransfersPageState extends ConsumerState<TransfersPage> with SingleTicker
         elevation: 0,
         bottom: TabBar(
           controller: _tabs,
-          labelColor: AppTheme.gold,
-          indicatorColor: AppTheme.gold,
+          labelColor: context.gold,
+          indicatorColor: context.gold,
           unselectedLabelColor: cs.onSurfaceVariant,
           tabs: const [Tab(text: 'Keluar'), Tab(text: 'Masuk')],
         ),
@@ -91,20 +91,20 @@ class _TransfersPageState extends ConsumerState<TransfersPage> with SingleTicker
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
               onPressed: () => _open(TransferFormPage(from: widget.location)),
-              backgroundColor: AppTheme.gold,
-              foregroundColor: Colors.black,
+              backgroundColor: context.gold,
+              foregroundColor: context.onGold,
               icon: const Icon(Icons.local_shipping_outlined),
               label: const Text('Transfer Baru'),
             )
           : null,
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppTheme.gold))
+          ? Center(child: CircularProgressIndicator(color: context.gold))
           : _error != null
               ? Center(child: Text(_error!))
               : _transfers.isEmpty
                   ? Center(child: Text('Belum ada transfer', style: TextStyle(color: cs.onSurfaceVariant)))
                   : RefreshIndicator(
-                      color: AppTheme.gold,
+                      color: context.gold,
                       onRefresh: _load,
                       child: ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),

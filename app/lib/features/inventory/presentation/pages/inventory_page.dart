@@ -178,7 +178,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> with SingleTicker
                             icon: const Icon(Icons.add_rounded, size: 18),
                             label: const Text('Tambah Produk'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.gold,
+                              backgroundColor: context.gold,
                               foregroundColor: isDark ? Colors.black : Colors.white,
                               elevation: 0,
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
@@ -195,9 +195,9 @@ class _InventoryPageState extends ConsumerState<InventoryPage> with SingleTicker
                 color: cs.surface,
                 child: TabBar(
                   controller: _tabController,
-                  labelColor: AppTheme.gold,
+                  labelColor: context.gold,
                   unselectedLabelColor: cs.onSurfaceVariant,
-                  indicatorColor: AppTheme.gold,
+                  indicatorColor: context.gold,
                   dividerColor: cs.outlineVariant,
                   tabs: const [
                     Tab(text: 'Produk'),
@@ -267,7 +267,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> with SingleTicker
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const CircularProgressIndicator(color: AppTheme.gold),
+                      CircularProgressIndicator(color: context.gold),
                       const SizedBox(height: 16),
                       Text('Memuat produk...',
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
@@ -339,7 +339,7 @@ class _ErrorState extends StatelessWidget {
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
               label: const Text('Coba Lagi'),
-              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.gold),
+              style: ElevatedButton.styleFrom(backgroundColor: context.gold),
             ),
           ],
         ),
@@ -466,7 +466,7 @@ class _ProductTile extends StatelessWidget {
                       style: Theme.of(context)
                           .textTheme
                           .titleSmall
-                          ?.copyWith(color: AppTheme.gold, fontWeight: FontWeight.bold)),
+                          ?.copyWith(color: context.gold, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Icon(Icons.chevron_right_rounded, size: 18, color: cs.onSurfaceVariant),
                 ],

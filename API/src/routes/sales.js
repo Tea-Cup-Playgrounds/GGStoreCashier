@@ -476,6 +476,11 @@ router.post('/', requirePermission('sales.create', { location: (req) => req.body
             const here = session && session.location_id === locationId;
             if (here && session.status === 'open') {
                 sessionId = session.id;
+            } else if (offline && here && session.status === 'closing') {
+                // Made before the close request; the expected cash is computed at 00:00, so it still counts.
+                sessionId = session.id;
+            } else if (here && session.status === 'closing') {
+                throw new AppError('Shift sedang dalam proses tutup. Batalkan penutupan shift untuk melanjutkan penjualan.', 409);
             } else if (offline && here) {
                 sessionId = session.id;
                 issues.push({ code: 'shift_closed', cash_session_id: session.id });
@@ -750,6 +755,9 @@ router.post('/:id/returns', requirePermission('sales.void', { location: saleLoca
         let sessionId = null;
         if (req.body.cash_session_id) {
             const [[session]] = await conn.execute('SELECT * FROM cash_sessions WHERE id = ?', [req.body.cash_session_id]);
+            if (session && session.status === 'closing') {
+                throw new AppError('Shift sedang dalam proses tutup. Batalkan penutupan shift untuk mencatat retur tunai di shift ini.', 409);
+            }
             if (!session || session.status !== 'open' || session.location_id !== sale.location_id) throw new AppError('Shift tidak ditemukan atau sudah ditutup', 409);
             sessionId = session.id;
         }

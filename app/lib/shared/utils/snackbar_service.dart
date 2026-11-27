@@ -6,14 +6,14 @@ class SnackBarService {
 
   static void show(
     String message, {
-    Color backgroundColor = AppTheme.gold,
+    Color? backgroundColor,
     Duration duration = const Duration(seconds: 2),
   }) {
     messengerKey.currentState?.clearSnackBars();
     messengerKey.currentState?.showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: backgroundColor,
+        backgroundColor: backgroundColor ?? _accent(),
         behavior: SnackBarBehavior.floating,
         // margin: const EdgeInsets.all(8),
         duration: duration,
@@ -22,6 +22,12 @@ class SnackBarService {
         ),
       ),
     );
+  }
+
+  /// Gold accent for the current theme (deeper gold in light mode).
+  static Color _accent() {
+    final ctx = messengerKey.currentContext;
+    return ctx != null ? ctx.gold : AppTheme.gold;
   }
 
   static void success(String message) {

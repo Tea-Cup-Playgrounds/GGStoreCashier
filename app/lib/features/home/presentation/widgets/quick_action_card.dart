@@ -30,13 +30,13 @@ class QuickActionCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.gold.withValues(alpha: 0.1),
+                color: context.gold.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 icon,
                 size: 24,
-                color: AppTheme.gold,
+                color: context.gold,
               ),
             ),
             const SizedBox(height: 8),

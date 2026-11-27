@@ -208,7 +208,7 @@ class _OpnameDetailPageState extends ConsumerState<OpnameDetailPage> {
             )
           : null,
       body: o == null
-          ? Center(child: _error != null ? Text(_error!) : const CircularProgressIndicator(color: AppTheme.gold))
+          ? Center(child: _error != null ? Text(_error!) : CircularProgressIndicator(color: context.gold))
           : Column(
               children: [
                 Container(

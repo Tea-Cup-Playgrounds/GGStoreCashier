@@ -104,20 +104,20 @@ class _OpnamesPageState extends ConsumerState<OpnamesPage> {
       floatingActionButton: canStart
           ? FloatingActionButton.extended(
               onPressed: _starting ? null : _start,
-              backgroundColor: AppTheme.gold,
-              foregroundColor: Colors.black,
+              backgroundColor: context.gold,
+              foregroundColor: context.onGold,
               icon: const Icon(Icons.fact_check_outlined),
               label: const Text('Mulai Opname'),
             )
           : null,
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppTheme.gold))
+          ? Center(child: CircularProgressIndicator(color: context.gold))
           : _error != null
               ? Center(child: Text(_error!))
               : _opnames.isEmpty
                   ? Center(child: Text('Belum ada stok opname', style: TextStyle(color: cs.onSurfaceVariant)))
                   : RefreshIndicator(
-                      color: AppTheme.gold,
+                      color: context.gold,
                       onRefresh: _load,
                       child: ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),

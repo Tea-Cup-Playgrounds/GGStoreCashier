@@ -62,7 +62,7 @@ class _ApiConfigDialogState extends State<ApiConfigDialog> {
               child: Text(
                 ApiConfig.apiUrl,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppTheme.gold,
+                      color: context.gold,
                       fontFamily: 'monospace',
                     ),
               ),
@@ -82,12 +82,12 @@ class _ApiConfigDialogState extends State<ApiConfigDialog> {
             //     padding: const EdgeInsets.all(12),
             //     decoration: BoxDecoration(
             //       color: entry.key == _selectedEnvironment
-            //           ? AppTheme.gold.withValues(alpha: 0.1)
+            //           ? context.gold.withValues(alpha: 0.1)
             //           : AppTheme.muted,
             //       borderRadius: BorderRadius.circular(8),
             //       border: Border.all(
             //         color: entry.key == _selectedEnvironment
-            //             ? AppTheme.gold
+            //             ? context.gold
             //             : AppTheme.border,
             //       ),
             //     ),
@@ -107,7 +107,7 @@ class _ApiConfigDialogState extends State<ApiConfigDialog> {
             //               Text(
             //                 entry.value,
             //                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            //                   color: AppTheme.mutedForeground,
+            //                   color: context.mutedText,
             //                   fontFamily: 'monospace',
             //                 ),
             //               ),
@@ -117,7 +117,7 @@ class _ApiConfigDialogState extends State<ApiConfigDialog> {
             //         if (entry.key == _selectedEnvironment)
             //           const Icon(
             //             Icons.check_circle,
-            //             color: AppTheme.gold,
+            //             color: context.gold,
             //             size: 20,
             //           ),
             //       ],
@@ -130,7 +130,7 @@ class _ApiConfigDialogState extends State<ApiConfigDialog> {
               child: ElevatedButton(
                 onPressed: _isTestingConnection ? null : _testConnection,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.gold,
+                  backgroundColor: context.gold,
                   foregroundColor: AppTheme.background,
                 ),
                 child: _isTestingConnection
@@ -180,9 +180,9 @@ class _ApiConfigDialogState extends State<ApiConfigDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text(
+          child: Text(
             'Close',
-            style: TextStyle(color: AppTheme.mutedForeground),
+            style: TextStyle(color: context.mutedText),
           ),
         ),
       ],

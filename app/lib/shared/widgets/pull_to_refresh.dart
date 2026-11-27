@@ -16,20 +16,20 @@ class PullToRefresh extends StatelessWidget {
     super.key,
     required this.onRefresh,
     required this.child,
-    this.color = AppTheme.gold,
+    this.color,
     this.backgroundColor,
   });
 
   final Future<void> Function() onRefresh;
   final Widget child;
-  final Color color;
+  final Color? color;
   final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRefresh,
-      color: color,
+      color: color ?? context.gold,
       backgroundColor: backgroundColor ?? Theme.of(context).colorScheme.surface,
       child: child,
     );
