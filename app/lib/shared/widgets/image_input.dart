@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:gg_store_cashier/core/theme/app_theme.dart';
 
 import 'package:gg_store_cashier/core/services/error_handler.dart';
+
 class ImageInput extends StatefulWidget {
   final File? file;
   final String? imageUrl;
@@ -38,7 +39,7 @@ class ImageInputState extends State<ImageInput> {
   // ================= IMAGE PICK + CROP =================
 
   Future<void> _pickImage(ImageSource source) async {
-    dev.log('[ImageInput] _pickImage called, source: $source');
+    final goldColor = context.gold;
     try {
       final XFile? picked = await _picker.pickImage(
         source: source,
@@ -58,7 +59,8 @@ class ImageInputState extends State<ImageInput> {
         // Check MIME type from XFile as fallback
         final String? mime = picked.mimeType;
         if (mime != null && !mime.startsWith('image/')) {
-          setState(() => _errorText = 'Tipe file tidak valid. Hanya JPG dan PNG yang diizinkan.');
+          setState(() => _errorText =
+              'Tipe file tidak valid. Hanya JPG dan PNG yang diizinkan.');
           return;
         }
       }
@@ -72,9 +74,9 @@ class ImageInputState extends State<ImageInput> {
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'Crop Image',
-            toolbarColor: context.gold,
+            toolbarColor: goldColor,
             toolbarWidgetColor: Colors.white,
-            activeControlsWidgetColor: context.gold,
+            activeControlsWidgetColor: goldColor,
             lockAspectRatio: true,
           ),
           IOSUiSettings(
@@ -100,7 +102,8 @@ class ImageInputState extends State<ImageInput> {
       // Validate file size (5MB max)
       final int fileSize = await file.length();
       const int maxSize = 5 * 1024 * 1024;
-      dev.log('[ImageInput] file size: ${(fileSize / 1024).toStringAsFixed(1)} KB');
+      dev.log(
+          '[ImageInput] file size: ${(fileSize / 1024).toStringAsFixed(1)} KB');
 
       if (fileSize > maxSize) {
         setState(() => _errorText = 'Ukuran file melebihi batas 5MB.');
@@ -115,7 +118,8 @@ class ImageInputState extends State<ImageInput> {
     } catch (e, stack) {
       dev.log('[ImageInput] ERROR picking image: $e');
       dev.log('[ImageInput] stack: $stack');
-      setState(() => _errorText = ErrorHandler.describeAs('Gagal memilih gambar', e));
+      setState(() =>
+          _errorText = ErrorHandler.describeAs('Gagal memilih gambar', e));
     }
   }
 
@@ -171,7 +175,9 @@ class ImageInputState extends State<ImageInput> {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = _errorText != null ? Colors.redAccent : Theme.of(context).colorScheme.outlineVariant;
+    final borderColor = _errorText != null
+        ? Colors.redAccent
+        : Theme.of(context).colorScheme.outlineVariant;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

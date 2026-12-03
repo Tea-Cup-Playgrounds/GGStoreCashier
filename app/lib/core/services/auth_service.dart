@@ -189,11 +189,9 @@ class AuthService {
     try {
       final prefs = await _getPrefs();
       final token = prefs.getString(_tokenKey);
-      print('[AUTH] getToken called: ${token != null ? "TOKEN EXISTS (${token.substring(0, 20)}...)" : "NO TOKEN FOUND"}');
       dev.log('getToken called: ${token != null ? "token exists" : "NO TOKEN FOUND"}');
       return token;
     } catch (e) {
-      print('[AUTH] getToken ERROR: $e');
       dev.log('getToken error: $e');
       return null;
     }

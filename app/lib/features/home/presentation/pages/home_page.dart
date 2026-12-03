@@ -22,7 +22,6 @@ import '../../../../shared/widgets/pull_to_refresh.dart';
 import '../../../../shared/widgets/live_clock.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../core/services/connectivity_monitor.dart';
-import '../../../../core/services/error_handler.dart';
 import '../../../../shared/widgets/error_page.dart';
 import 'superadmin_dashboard_page.dart';
 import '../../../finance/presentation/pages/finance_page.dart';
@@ -116,9 +115,7 @@ class _HomePageState extends ConsumerState<HomePage>
   }
 
   Future<void> _loadDashboard({bool forceRefresh = false}) async {
-    final startTime = DateTime.now();
-    print('[HOME] _loadDashboard started, forceRefresh: $forceRefresh');
-    
+    final startTime = DateTime.now();    
     // Show skeleton only if load takes more than 300ms (slow network)
     bool showedSkeleton = false;
     final skeletonTimer = Timer(const Duration(milliseconds: 300), () {
@@ -129,10 +126,8 @@ class _HomePageState extends ConsumerState<HomePage>
     });
     
     try {
-      print('[HOME] Calling DashboardService.getStats...');
       final stats = await DashboardService.getStats(forceRefresh: forceRefresh);
       final elapsed = DateTime.now().difference(startTime).inMilliseconds;
-      print('[HOME] Got stats in ${elapsed}ms');
       
       skeletonTimer.cancel();
       
@@ -143,11 +138,9 @@ class _HomePageState extends ConsumerState<HomePage>
           _isDataStale = DashboardService.lastFetchWasStale;
         });
         _animationController.forward(from: 0);
-        print('[HOME] UI updated, isStale: $_isDataStale');
       }
     } catch (e) {
       final elapsed = DateTime.now().difference(startTime).inMilliseconds;
-      print('[HOME] Error after ${elapsed}ms: $e');
       
       skeletonTimer.cancel();
       
@@ -240,16 +233,16 @@ class _HomePageState extends ConsumerState<HomePage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header skeleton
-          Row(
+          const Row(
             children: [
-              const SkeletonLoader.circle(size: 48),
-              const SizedBox(width: 12),
+              SkeletonLoader.circle(size: 48),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SkeletonLoader.text(width: 150, height: 20),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     SkeletonLoader.text(width: 100, height: 14),
                   ],
                 ),
@@ -263,7 +256,7 @@ class _HomePageState extends ConsumerState<HomePage>
           const SizedBox(height: 24),
           
           // Quick actions skeleton
-          SkeletonLoader.text(width: 120, height: 18),
+          const SkeletonLoader.text(width: 120, height: 18),
           const SizedBox(height: 12),
           Row(
             children: List.generate(
@@ -279,7 +272,7 @@ class _HomePageState extends ConsumerState<HomePage>
           const SizedBox(height: 24),
           
           // Recent transactions skeleton
-          SkeletonLoader.text(width: 150, height: 18),
+          const SkeletonLoader.text(width: 150, height: 18),
           const SizedBox(height: 12),
           const SkeletonList(itemCount: 3),
         ],

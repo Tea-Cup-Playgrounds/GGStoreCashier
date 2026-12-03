@@ -137,16 +137,16 @@ class SkeletonCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (showAvatar)
-            Row(
+            const Row(
               children: [
-                const SkeletonLoader.circle(size: 40),
-                const SizedBox(width: 12),
+                SkeletonLoader.circle(size: 40),
+                SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SkeletonLoader.text(width: 120),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4),
                       SkeletonLoader.text(width: 80, height: 12),
                     ],
                   ),
@@ -197,7 +197,7 @@ class SkeletonDashboardStats extends StatelessWidget {
                   : const Color(0xFFE3E6EB),
             ),
           ),
-          child: Column(
+          child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

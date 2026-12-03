@@ -14,49 +14,38 @@ class AuthGuard {
       final loc = state.matchedLocation;
       final isLoginRoute = loc == '/';
 
-      print('[AUTH_GUARD] Route: $loc, HasToken: $isAuthenticated');
       await AuthDebug.logEvent('AUTH_GUARD - Route: $loc, HasToken: $isAuthenticated');
 
       if (!isAuthenticated && !isLoginRoute) {
-        print('[AUTH_GUARD] No token, redirecting to login');
         return '/';
       }
       if (isAuthenticated && isLoginRoute) {
-        print('[AUTH_GUARD] Has token on login page, redirecting to home');
         return '/home';
       }
 
       if (isAuthenticated && !isLoginRoute) {
         try {
-          print('[AUTH_GUARD] Checking user for route: $loc');
           final user = await AuthService.getCurrentUser();
           if (user == null) {
-            print('[AUTH_GUARD] User null despite token, logging out');
             await AuthDebug.logEvent('AUTH_GUARD - User null despite token, logging out');
             await AuthService.logout();
             return '/';
           }
-          print('[AUTH_GUARD] User OK: ${user.username}');
           // Live updates for restored sessions too; no-op when already connected.
           SocketService.ensureConnected(token: token, branchId: user.defaultLocationId ?? 0);
           final hasAccess = await _checkRouteAccess(loc, user);
           if (!hasAccess) {
-            print('[AUTH_GUARD] No access to $loc, redirecting to home');
             return '/home';
           }
-          print('[AUTH_GUARD] Access granted to $loc');
         } catch (e) {
-          print('[AUTH_GUARD] Error checking user: $e, logging out');
           await AuthDebug.logEvent('AUTH_GUARD - Error checking user: $e, logging out');
           await AuthService.logout();
           return '/';
         }
       }
 
-      print('[AUTH_GUARD] No redirect needed');
       return null;
     } catch (e) {
-      print('[AUTH_GUARD] Top-level error: $e, redirecting to login');
       await AuthDebug.logEvent('AUTH_GUARD - Top-level error: $e, redirecting to login');
       // Any error during auth check → redirect to login
       return '/';
