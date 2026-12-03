@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import '../config/api_config.dart';
 import 'auth_service.dart';
@@ -25,9 +26,28 @@ class ApiClient {
     headers: ApiConfig.defaultHeaders,
   ));
 
+  static bool _interceptorAdded = false;
+
+  static void _ensureInterceptor() {
+    if (_interceptorAdded) return;
+    _interceptorAdded = true;
+    _dio.interceptors.add(InterceptorsWrapper(
+      onError: (error, handler) async {
+        // Auto-logout on 401 (token expired/invalid)
+        if (error.response?.statusCode == 401) {
+          await AuthService.logout();
+        }
+        handler.next(error);
+      },
+    ));
+  }
+
   static Future<Options> _auth() async {
+    _ensureInterceptor();
     final token = await AuthService.getToken();
-    if (token == null) throw const ApiException('Sesi berakhir, silakan login kembali', 401);
+    if (token == null) {
+      throw const ApiException('Sesi berakhir, silakan login kembali', 401);
+    }
     return Options(headers: {'Authorization': 'Bearer $token'});
   }
 
@@ -54,6 +74,17 @@ class ApiClient {
     }
   }
 
+  /// GET of a binary file (e.g. an attendance selfie, which is never public) with the session.
+  static Future<List<int>> bytes(String path) async {
+    try {
+      final options = (await _auth()).copyWith(method: 'GET', responseType: ResponseType.bytes);
+      final response = await _dio.request<List<int>>(path, options: options);
+      return response.data ?? const [];
+    } on DioException catch (e) {
+      throw ApiException(e.response?.statusCode == 404 ? 'Foto tidak tersedia' : 'Gagal memuat foto', e.response?.statusCode);
+    }
+  }
+
   /// True when the last [getCached] call answered from the stored copy.
   static bool lastFromCache = false;
 
@@ -70,7 +101,7 @@ class ApiClient {
       final cached = e.statusCode == null ? CacheManager.get(cacheKey) : null;
       if (cached == null) rethrow;
       lastFromCache = true;
-      return Map<String, dynamic>.from(cached.data as Map);
+      return json.decode(json.encode(cached.data)) as Map<String, dynamic>;
     }
   }
 

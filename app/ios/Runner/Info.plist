@@ -46,12 +46,12 @@
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Kamera dipakai untuk scan barcode / IMEI dan memotret produk.</string>
+	<string>Kamera dipakai untuk scan barcode / IMEI, memotret produk, dan selfie absensi.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Galeri dipakai untuk memilih foto produk.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Bluetooth dipakai untuk mencetak struk ke printer thermal.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Lokasi dipakai untuk mencatat cabang tempat Anda bekerja.</string>
+	<string>Lokasi dipakai untuk mencatat cabang tempat Anda bekerja dan memastikan absen dilakukan di toko.</string>
 </dict>
 </plist>

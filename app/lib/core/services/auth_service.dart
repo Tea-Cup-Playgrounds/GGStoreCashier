@@ -6,6 +6,7 @@ import '../config/api_config.dart';
 import '../models/user.dart';
 import '../models/access.dart';
 import './socket_service.dart';
+import './auth_debug.dart';
 import 'error_handler.dart';
 
 class AuthService {
@@ -66,6 +67,7 @@ class AuthService {
         data: {
           'username': username,
           'password': password,
+          'rememberMe': rememberMe,
         },
         options: Options(
           headers: {
@@ -90,6 +92,7 @@ class AuthService {
         final token = data['token'];
 
         // Store token and user data
+        await AuthDebug.logEvent('LOGIN_SUCCESS - User: ${user.username}, RememberMe: $rememberMe');
         await _storeAuthData(token, user, rememberMe: rememberMe);
 
         // Connect to Socket.IO for real-time updates
@@ -185,14 +188,21 @@ class AuthService {
   static Future<String?> getToken() async {
     try {
       final prefs = await _getPrefs();
-      return prefs.getString(_tokenKey);
+      final token = prefs.getString(_tokenKey);
+      print('[AUTH] getToken called: ${token != null ? "TOKEN EXISTS (${token.substring(0, 20)}...)" : "NO TOKEN FOUND"}');
+      dev.log('getToken called: ${token != null ? "token exists" : "NO TOKEN FOUND"}');
+      return token;
     } catch (e) {
+      print('[AUTH] getToken ERROR: $e');
+      dev.log('getToken error: $e');
       return null;
     }
   }
 
   // Logout
   static Future<void> logout() async {
+    dev.log('[AUTH] ===== LOGOUT CALLED =====');
+    dev.log('[AUTH] Stack trace: ${StackTrace.current}');
     try {
       final token = await getToken();
       if (token != null) {
@@ -219,19 +229,27 @@ class AuthService {
   }
 
   static Future<void> _storeAuthData(String token, User user, {bool rememberMe = false}) async {
+    dev.log('[AUTH] ===== STORING AUTH DATA =====');
+    dev.log('[AUTH] Token: ${token.substring(0, 20)}...');
+    dev.log('[AUTH] User: ${user.username}');
+    dev.log('[AUTH] RememberMe: $rememberMe');
     final prefs = await _getPrefs();
     await prefs.setString(_tokenKey, token);
     await prefs.setString(_userKey, json.encode(user.toJson()));
     await prefs.setBool(_rememberMeKey, rememberMe);
+    dev.log('[AUTH] Auth data stored successfully');
   }
 
   static Future<void> _clearAuthData() async {
+    await AuthDebug.logEvent('CLEAR_AUTH_DATA - Removing token, user, rememberMe');
+    dev.log('[AUTH] ===== CLEARING AUTH DATA =====');
     final prefs = await _getPrefs();
     await prefs.remove(_tokenKey);
     await prefs.remove(_userKey);
     await prefs.remove(_rememberMeKey);
     // Invalidate the cache so the next read reflects the cleared state.
     _prefs = null;
+    await AuthDebug.logEvent('CLEAR_AUTH_DATA - Complete');
   }
 
   static Future<void> clearSessionIfNotRemembered() async {

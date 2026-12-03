@@ -287,10 +287,10 @@ menyembunyikan menu yang tidak bisa dipakai.
 | Role             | Deskripsi                                                                                   |
 | ---------------- | ------------------------------------------------------------------------------------------- |
 | `owner`          | Semua izin di semua lokasi.                                                                 |
-| `branch_manager` | Penjualan, batal/retur, shift, stok & opname, transfer, pelanggan, pengguna, voucher, data cabang, laporan cabang. |
-| `cashier`        | Penjualan, shift kasir, lihat katalog & stok, pelanggan.                                    |
-| `warehouse`      | Katalog, stok, IMEI, transfer, opname, penerimaan barang, supplier, impor/ekspor.           |
-| `accountant`     | Jurnal, tutup periode, laporan semua lokasi, pembelian & supplier, impor/ekspor.            |
+| `branch_manager` | Penjualan, batal/retur, shift, stok & opname, transfer, pelanggan, pengguna, voucher, data cabang, laporan cabang, absensi (setujui HP, periksa absen, kios). |
+| `cashier`        | Penjualan, shift kasir, lihat katalog & stok, pelanggan, absen.                             |
+| `warehouse`      | Katalog, stok, IMEI, transfer, opname, penerimaan barang, supplier, impor/ekspor, absen.    |
+| `accountant`     | Jurnal, tutup periode, laporan semua lokasi, pembelian & supplier, impor/ekspor, lihat absensi. |
 
 Role kustom bisa dibuat lewat `/api/access/roles` (izin `roles.manage`). Pengguna hanya bisa memberikan role yang
 izinnya ia miliki sendiri di lokasi tersebut.
@@ -319,6 +319,7 @@ saat server berjalan — login dengan akun owner. Ringkasan:
 | `/api/accounting`          | Akun, jurnal, saldo awal, neraca, neraca saldo, laba rugi, buku besar, periode, pemetaan akun. |
 | `/api/expenses`, `/api/pulsa-deposit` | Biaya operasional; deposit pulsa (top up, saldo, pemakaian) (`expenses.manage`). |
 | `/api/dashboard`, `/api/analytics` | Ringkasan untuk lokasi pengguna; analitik semua lokasi (`reports.view_all`).    |
+| `/api/attendance`         | Absensi: HP karyawan, kios, absen masuk/pulang dengan cek anti-curang, papan kehadiran, rekap, pengaturan lokasi. |
 
 Endpoint lama `/api/products`, `/api/branches`, `/api/transactions`, `/api/admins` dan `/api/super` sudah dihapus;
 gunakan `/api/catalog`, `/api/locations` dan `/api/sales`.
@@ -365,6 +366,21 @@ Di aplikasi, menu **Sinkronisasi** (Pengaturan, atau ikon awan di Kasir) menampi
 beserta alasan bila ditolak server, dengan tombol *Coba lagi*, *Salin data*, dan *Hapus* (hanya untuk yang berizin
 `sales.void`). Shift tidak bisa ditutup selama transaksinya belum terkirim. Sesi login yang habis (401) atau server
 yang bermasalah (5xx) tidak dihitung sebagai penolakan; transaksi menunggu sampai bisa dikirim.
+
+### 🕘 Absensi
+
+Penjelasan lengkap (cara kerja, setiap pemeriksaan, layar aplikasi dan web, privasi, yang belum selesai) ada di
+[Attendance.md](Attendance.md).
+
+- **Mati secara default.** Owner mengaktifkannya per lokasi di web (Absensi → Lokasi Absensi): titik toko, radius
+  (default 100 m), wajib selfie, wajib QR, dan opsi shift kasir hanya bisa dibuka setelah absen masuk.
+- **Dua cara absen.** HP pribadi (selfie dengan tengok kepala, beberapa titik GPS, pindai QR yang berganti tiap 30 detik
+  di tablet toko) atau tablet toko dalam mode kios (ketuk nama, PIN 6 angka, selfie).
+- **Anti-curang.** Fake GPS (flag mock Android, koordinat yang sama persis), di luar radius, tanpa/QR salah: ditolak
+  tetapi tetap tersimpan sebagai jejak. Satu HP untuk satu karyawan dan harus disetujui manajer. Waktu dari server;
+  setiap absen butuh tantangan sekali pakai. Yang meragukan masuk **Perlu dicek** untuk manajer.
+- **Selfie** disimpan privat di server dan dihapus otomatis setelah 90 hari.
+- Kamera, cek wajah, dan deteksi fake GPS **harus diuji di HP Android asli**. iOS butuh minimal 15.5 (ML Kit).
 
 ### ⚡ Socket.IO Events
 

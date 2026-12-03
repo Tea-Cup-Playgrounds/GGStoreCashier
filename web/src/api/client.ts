@@ -65,6 +65,20 @@ export async function api<T>(path: string, { method = 'GET', query, body, signal
 export const errorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : 'Terjadi kesalahan';
 
+/**
+ * A private file (e.g. an attendance selfie) fetched with the session cookie, as an object URL for
+ * an <img>. The caller revokes it (URL.revokeObjectURL) when done.
+ */
+export async function apiObjectUrl(path: string): Promise<string> {
+  const res = await fetch(new URL(`${BASE}/api${path}`, window.location.origin), { credentials: 'include' });
+  if (!res.ok) {
+    const data: unknown = await res.json().catch(() => null);
+    const message = data && typeof data === 'object' && 'error' in data && typeof data.error === 'string' ? data.error : `Gagal memuat (${res.status})`;
+    throw new ApiError(message, res.status, data);
+  }
+  return URL.createObjectURL(await res.blob());
+}
+
 /** URL for an uploaded file (product and category images). */
 export const uploadUrl = (folder: 'products' | 'categories', file?: string | null): string | null =>
   file ? `${BASE}/uploads/${folder}/${file}` : null;

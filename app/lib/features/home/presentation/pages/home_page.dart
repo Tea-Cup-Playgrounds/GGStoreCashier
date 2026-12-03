@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,8 @@ import '../../../../core/provider/realtime_provider.dart';
 import '../../../../core/models/dashboard_stats.dart';
 import '../../../../core/services/dashboard_service.dart';
 import '../../../../core/helper/currency_formatter.dart';
+import '../../../../core/services/error_handler.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/quick_action_card.dart';
 import '../widgets/transaction_item.dart';
@@ -23,6 +26,7 @@ import '../../../../core/services/error_handler.dart';
 import '../../../../shared/widgets/error_page.dart';
 import 'superadmin_dashboard_page.dart';
 import '../../../finance/presentation/pages/finance_page.dart';
+import '../../../attendance/presentation/pages/attendance_page.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -38,7 +42,7 @@ class _HomePageState extends ConsumerState<HomePage>
   late List<Animation<double>> _fadeAnimations;
 
   DashboardStats? _stats;
-  bool _isLoading = true;
+  bool _isLoading = false; // Start false, only show skeleton if slow
   String? _error;
   bool _isDataStale = false;
 
@@ -50,7 +54,10 @@ class _HomePageState extends ConsumerState<HomePage>
   void initState() {
     super.initState();
     _setupAnimations();
-    _loadDashboard();
+    // Wait for auth provider to initialize before loading data
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadDashboard();
+    });
     // Request location permission silently on load for timezone awareness
     LocationService.requestPermission();
   }
@@ -109,12 +116,26 @@ class _HomePageState extends ConsumerState<HomePage>
   }
 
   Future<void> _loadDashboard({bool forceRefresh = false}) async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
+    final startTime = DateTime.now();
+    print('[HOME] _loadDashboard started, forceRefresh: $forceRefresh');
+    
+    // Show skeleton only if load takes more than 300ms (slow network)
+    bool showedSkeleton = false;
+    final skeletonTimer = Timer(const Duration(milliseconds: 300), () {
+      if (mounted && _stats == null) {
+        setState(() => _isLoading = true);
+        showedSkeleton = true;
+      }
     });
+    
     try {
+      print('[HOME] Calling DashboardService.getStats...');
       final stats = await DashboardService.getStats(forceRefresh: forceRefresh);
+      final elapsed = DateTime.now().difference(startTime).inMilliseconds;
+      print('[HOME] Got stats in ${elapsed}ms');
+      
+      skeletonTimer.cancel();
+      
       if (mounted) {
         setState(() {
           _stats = stats;
@@ -122,8 +143,14 @@ class _HomePageState extends ConsumerState<HomePage>
           _isDataStale = DashboardService.lastFetchWasStale;
         });
         _animationController.forward(from: 0);
+        print('[HOME] UI updated, isStale: $_isDataStale');
       }
     } catch (e) {
+      final elapsed = DateTime.now().difference(startTime).inMilliseconds;
+      print('[HOME] Error after ${elapsed}ms: $e');
+      
+      skeletonTimer.cancel();
+      
       if (mounted) {
         setState(() {
           _error = ErrorHandler.describe(e);
@@ -183,23 +210,78 @@ class _HomePageState extends ConsumerState<HomePage>
                 constraints: const BoxConstraints(
                     maxWidth: Breakpoints.maxContentWidth),
                 child: _isLoading
-                    ? Center(
-                        child: CircularProgressIndicator(color: context.gold))
+                    ? _buildSkeletonLoader(screenType)
                     : _error != null
                         ? _buildError()
-                        : _buildContent(
-                            screenType,
-                            orientation,
-                            horizontalPadding,
-                            statsColumns,
-                            quickActionsColumns,
-                            canAddStock,
-                            user?.name ?? 'User',
-                            _isDataStale,
-                          ),
+                        : _stats != null
+                            ? _buildContent(
+                                screenType,
+                                orientation,
+                                horizontalPadding,
+                                statsColumns,
+                                quickActionsColumns,
+                                canAddStock,
+                                user?.name ?? 'User',
+                                _isDataStale,
+                              )
+                            : _buildSkeletonLoader(screenType),
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeletonLoader(ScreenType screenType) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header skeleton
+          Row(
+            children: [
+              const SkeletonLoader.circle(size: 48),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SkeletonLoader.text(width: 150, height: 20),
+                    const SizedBox(height: 8),
+                    SkeletonLoader.text(width: 100, height: 14),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          
+          // Stats grid skeleton
+          const SkeletonDashboardStats(),
+          const SizedBox(height: 24),
+          
+          // Quick actions skeleton
+          SkeletonLoader.text(width: 120, height: 18),
+          const SizedBox(height: 12),
+          Row(
+            children: List.generate(
+              screenType == ScreenType.phone ? 2 : 4,
+              (index) => Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: index < 3 ? 12 : 0),
+                  child: const SkeletonLoader.card(height: 80),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          
+          // Recent transactions skeleton
+          SkeletonLoader.text(width: 150, height: 18),
+          const SizedBox(height: 12),
+          const SkeletonList(itemCount: 3),
         ],
       ),
     );
@@ -442,6 +524,12 @@ class _HomePageState extends ConsumerState<HomePage>
                           icon: Icons.add,
                           label: 'Tambah Stok',
                           onTap: () => context.go(AppRouter.inventory),
+                        ),
+                      if (canUseAttendance(ref.watch(currentAccessProvider)))
+                        QuickActionCard(
+                          icon: Icons.how_to_reg_outlined,
+                          label: 'Absensi',
+                          onTap: () => context.push(AppRouter.attendance),
                         ),
                       if (canUseFinance(ref.watch(currentAccessProvider)))
                         QuickActionCard(

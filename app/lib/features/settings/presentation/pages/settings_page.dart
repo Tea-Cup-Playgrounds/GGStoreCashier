@@ -10,6 +10,7 @@ import 'package:gg_store_cashier/core/services/offline_queue.dart';
 import 'package:gg_store_cashier/features/devices/data/receipt_printer.dart';
 import 'package:gg_store_cashier/features/warehouse/presentation/widgets/status_badge.dart';
 import 'package:gg_store_cashier/shared/widgets/menu_list.dart';
+import 'package:gg_store_cashier/features/attendance/presentation/pages/attendance_page.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:go_router/go_router.dart';
 
@@ -84,6 +85,15 @@ class SettingsPage extends ConsumerWidget {
             subtitle: 'Kamera HP atau scanner USB / Bluetooth',
             onTap: () => context.push(AppRouter.scannerDevices),
           ),
+          if (canUseAttendance(access)) ...[
+            const MenuGroupLabel('Karyawan'),
+            MenuTile(
+              icon: Icons.how_to_reg_outlined,
+              title: 'Absensi',
+              subtitle: access.can('attendance.manage') ? 'Absen, kehadiran, perangkat dan mode kios' : 'Absen masuk dan pulang, PIN kios',
+              onTap: () => context.push(AppRouter.attendance),
+            ),
+          ],
           const MenuGroupLabel('Aplikasi'),
           MenuTile(
             icon: Icons.cloud_upload_outlined,

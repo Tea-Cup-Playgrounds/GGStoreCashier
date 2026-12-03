@@ -56,7 +56,7 @@ router.post('/login', async (req, res) => {
             userAgent: req.get('User-Agent')
         });
         
-        const { username, password } = req.body;
+        const { username, password, rememberMe } = req.body;
         const clientIP = getClientIP(req);
         const identifier = `${username}_${clientIP}`;
 
@@ -123,20 +123,22 @@ router.post('/login', async (req, res) => {
         clearAttempts(identifier);
         console.log('Login successful for user:', username);
 
-        // Generate JWT token
+        // Generate JWT token - 30 days if rememberMe, otherwise 24 hours
+        const expiresIn = rememberMe ? '30d' : '24h';
         const token = jwt.sign(
             { userId: user.id, username: user.username },
             process.env.JWT_SECRET,
-            { expiresIn: '24h' }
+            { expiresIn }
         );
 
         // Session cookie for browser clients (the back-office web app). SameSite=Lax keeps it off
         // cross-site form posts and fetches, so cookie auth can't be used for CSRF.
+        const maxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
         res.cookie('token', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
-            maxAge: 24 * 60 * 60 * 1000 // 24 hours
+            maxAge
         });
 
         res.json({

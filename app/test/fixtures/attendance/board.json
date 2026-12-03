@@ -1,0 +1,320 @@
+{
+  "date": "2026-11-29",
+  "site": {
+    "enabled": true,
+    "latitude": -5.1477,
+    "longitude": 119.4327,
+    "radius_m": 100,
+    "require_selfie": true,
+    "require_qr": true,
+    "require_for_shift": false
+  },
+  "people": [
+    {
+      "user_id": 2,
+      "name": "Admin Cabang Satu",
+      "has_pin": false,
+      "status": "absent",
+      "first_in": null,
+      "last_out": null,
+      "minutes": 0,
+      "flags": [],
+      "pending_review": 0,
+      "rejected": 0,
+      "manual": 0,
+      "events": []
+    },
+    {
+      "user_id": 3,
+      "name": "Kasir Cabang Satu",
+      "has_pin": true,
+      "status": "done",
+      "first_in": "2026-11-29T00:48:03.814Z",
+      "last_out": "2026-11-29T00:50:00.000Z",
+      "minutes": 2,
+      "flags": [
+        "liveness_unverified",
+        "manual"
+      ],
+      "pending_review": 0,
+      "rejected": 2,
+      "manual": 1,
+      "events": [
+        {
+          "id": "01a224c5-f8b6-7fc5-9207-ec5b611d9289",
+          "user_id": 3,
+          "location_id": 2,
+          "type": "in",
+          "occurred_at": "2026-11-29T00:48:03.765Z",
+          "source": "phone",
+          "device_id": "01a224c5-f74f-720b-be09-88a1c0300a36",
+          "device_time": "2026-11-29T00:48:03.755Z",
+          "latitude": -5.1477,
+          "longitude": 119.4327,
+          "accuracy_m": 12,
+          "distance_m": 0,
+          "qr_ok": true,
+          "selfie_purged_at": null,
+          "risk_score": 100,
+          "status": "rejected",
+          "note": null,
+          "created_by": 3,
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "review_note": null,
+          "voided_by": null,
+          "voided_at": null,
+          "void_reason": null,
+          "created_at": "2026-11-29T00:48:03.768Z",
+          "user_name": "Kasir Cabang Satu",
+          "location_code": "BR01",
+          "location_name": "Cabang 1",
+          "device_label": "HP Kasir Cabang Satu",
+          "device_kind": "personal",
+          "device_platform": "android",
+          "created_by_name": "Kasir Cabang Satu",
+          "reviewed_by_name": null,
+          "voided_by_name": null,
+          "has_selfie": true,
+          "gps_samples": [
+            {
+              "lat": -5.1477,
+              "lng": 119.4327,
+              "time": 1795913280740,
+              "mocked": true,
+              "accuracy": 12
+            },
+            {
+              "lat": -5.14768,
+              "lng": 119.43269,
+              "time": 1795913281740,
+              "mocked": true,
+              "accuracy": 13
+            },
+            {
+              "lat": -5.14766,
+              "lng": 119.43268,
+              "time": 1795913282740,
+              "mocked": true,
+              "accuracy": 14
+            }
+          ],
+          "liveness": {
+            "method": "pose",
+            "passed": true,
+            "checked": true
+          },
+          "flags": [
+            {
+              "code": "mock_location",
+              "label": "Lokasi palsu (fake GPS) terdeteksi",
+              "hard": true,
+              "weight": 100
+            }
+          ],
+          "ip": "::1",
+          "user_agent": "node"
+        },
+        {
+          "id": "01a224c5-f8d0-7032-b3d6-0f464a4b1bd8",
+          "user_id": 3,
+          "location_id": 2,
+          "type": "in",
+          "occurred_at": "2026-11-29T00:48:03.792Z",
+          "source": "phone",
+          "device_id": "01a224c5-f74f-720b-be09-88a1c0300a36",
+          "device_time": "2026-11-29T00:48:03.787Z",
+          "latitude": -5.1377,
+          "longitude": 119.4327,
+          "accuracy_m": 12,
+          "distance_m": 1112,
+          "qr_ok": true,
+          "selfie_purged_at": null,
+          "risk_score": 100,
+          "status": "rejected",
+          "note": null,
+          "created_by": 3,
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "review_note": null,
+          "voided_by": null,
+          "voided_at": null,
+          "void_reason": null,
+          "created_at": "2026-11-29T00:48:03.793Z",
+          "user_name": "Kasir Cabang Satu",
+          "location_code": "BR01",
+          "location_name": "Cabang 1",
+          "device_label": "HP Kasir Cabang Satu",
+          "device_kind": "personal",
+          "device_platform": "android",
+          "created_by_name": "Kasir Cabang Satu",
+          "reviewed_by_name": null,
+          "voided_by_name": null,
+          "has_selfie": true,
+          "gps_samples": [
+            {
+              "lat": -5.137700000000001,
+              "lng": 119.4327,
+              "time": 1795913280776,
+              "mocked": false,
+              "accuracy": 12
+            },
+            {
+              "lat": -5.1376800000000005,
+              "lng": 119.43269,
+              "time": 1795913281776,
+              "mocked": false,
+              "accuracy": 13
+            },
+            {
+              "lat": -5.13766,
+              "lng": 119.43268,
+              "time": 1795913282776,
+              "mocked": false,
+              "accuracy": 14
+            }
+          ],
+          "liveness": {
+            "method": "pose",
+            "passed": true,
+            "checked": true
+          },
+          "flags": [
+            {
+              "code": "outside_geofence",
+              "label": "Di luar area lokasi",
+              "hard": true,
+              "weight": 100
+            }
+          ],
+          "ip": "::1",
+          "user_agent": "node"
+        },
+        {
+          "id": "01a224c5-f8e6-7ba6-9d31-bd5c02e69b21",
+          "user_id": 3,
+          "location_id": 2,
+          "type": "in",
+          "occurred_at": "2026-11-29T00:48:03.814Z",
+          "source": "phone",
+          "device_id": "01a224c5-f74f-720b-be09-88a1c0300a36",
+          "device_time": "2026-11-29T00:48:03.809Z",
+          "latitude": -5.1477,
+          "longitude": 119.4327,
+          "accuracy_m": 12,
+          "distance_m": 0,
+          "qr_ok": true,
+          "selfie_purged_at": null,
+          "risk_score": 30,
+          "status": "accepted",
+          "note": null,
+          "created_by": 3,
+          "reviewed_by": 2,
+          "reviewed_at": "2026-11-29T00:50:10.404Z",
+          "review_note": null,
+          "voided_by": null,
+          "voided_at": null,
+          "void_reason": null,
+          "created_at": "2026-11-29T00:48:03.815Z",
+          "user_name": "Kasir Cabang Satu",
+          "location_code": "BR01",
+          "location_name": "Cabang 1",
+          "device_label": "HP Kasir Cabang Satu",
+          "device_kind": "personal",
+          "device_platform": "android",
+          "created_by_name": "Kasir Cabang Satu",
+          "reviewed_by_name": "Admin Cabang Satu",
+          "voided_by_name": null,
+          "has_selfie": true,
+          "gps_samples": [
+            {
+              "lat": -5.1477,
+              "lng": 119.4327,
+              "time": 1795913280798,
+              "mocked": false,
+              "accuracy": 12
+            },
+            {
+              "lat": -5.14768,
+              "lng": 119.43269,
+              "time": 1795913281798,
+              "mocked": false,
+              "accuracy": 13
+            },
+            {
+              "lat": -5.14766,
+              "lng": 119.43268,
+              "time": 1795913282798,
+              "mocked": false,
+              "accuracy": 14
+            }
+          ],
+          "liveness": {
+            "method": "none",
+            "passed": false,
+            "checked": false
+          },
+          "flags": [
+            {
+              "code": "liveness_unverified",
+              "label": "Pemeriksaan wajah hidup tidak berjalan di perangkat ini",
+              "hard": false,
+              "weight": 30
+            }
+          ],
+          "ip": "::1",
+          "user_agent": "node"
+        },
+        {
+          "id": "01a224c8-655c-7c66-b316-ef5262f930b0",
+          "user_id": 3,
+          "location_id": 2,
+          "type": "out",
+          "occurred_at": "2026-11-29T00:50:00.000Z",
+          "source": "manual",
+          "device_id": null,
+          "device_time": null,
+          "latitude": null,
+          "longitude": null,
+          "accuracy_m": null,
+          "distance_m": null,
+          "qr_ok": null,
+          "selfie_purged_at": null,
+          "risk_score": 0,
+          "status": "accepted",
+          "note": "Uji coba: HP habis baterai",
+          "created_by": 2,
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "review_note": null,
+          "voided_by": null,
+          "voided_at": null,
+          "void_reason": null,
+          "created_at": "2026-11-29T00:50:42.654Z",
+          "user_name": "Kasir Cabang Satu",
+          "location_code": "BR01",
+          "location_name": "Cabang 1",
+          "device_label": null,
+          "device_kind": null,
+          "device_platform": null,
+          "created_by_name": "Admin Cabang Satu",
+          "reviewed_by_name": null,
+          "voided_by_name": null,
+          "has_selfie": false,
+          "gps_samples": null,
+          "liveness": null,
+          "flags": [
+            {
+              "code": "manual",
+              "label": "Dicatat manual oleh manajer",
+              "hard": false,
+              "weight": 0
+            }
+          ],
+          "ip": "::1",
+          "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/6.28899.6 Chrome/156.0.8078.100 Safari/537.36 MSIX"
+        }
+      ]
+    }
+  ]
+}

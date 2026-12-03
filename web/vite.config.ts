@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const target = env.API_URL || 'http://localhost:5000';
   return {
+    base: '/office/',
     plugins: [react(), tailwindcss()],
     server: {
       port: Number(env.WEB_PORT) || 5173,

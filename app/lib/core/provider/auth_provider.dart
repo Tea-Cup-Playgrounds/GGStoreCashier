@@ -44,7 +44,28 @@ class AuthState {
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier() : super(const AuthState());
+  AuthNotifier() : super(const AuthState()) {
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    print('[AUTH_PROVIDER] Initializing...');
+    final token = await AuthService.getToken();
+    if (token != null) {
+      final user = await AuthService.getCurrentUser();
+      if (user != null) {
+        print('[AUTH_PROVIDER] Restored user: ${user.username}');
+        state = state.copyWith(
+          isAuthenticated: true,
+          user: user,
+        );
+      } else {
+        print('[AUTH_PROVIDER] Token exists but no user data');
+      }
+    } else {
+      print('[AUTH_PROVIDER] No token found');
+    }
+  }
 
   Future<bool> login(String username, String password, {bool rememberMe = false}) async {
     state = state.copyWith(isLoading: true, error: null);

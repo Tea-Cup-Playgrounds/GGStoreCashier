@@ -17,6 +17,7 @@ const { loadAccess } = require("./services/access");
 const { ensureUploadDirs } = require("./utils/upload");
 const { liveEvents } = require("./services/live");
 const { startShiftScheduler } = require("./services/shifts");
+const { startAttendanceScheduler } = require("./services/attendance");
 
 // Track ngrok public URL
 let ngrokUrl = null;
@@ -40,6 +41,7 @@ const salesRoutes = require("./routes/sales");
 const accountingRoutes = require("./routes/accounting");
 const expenseRoutes = require("./routes/expenses");
 const pulsaDepositRoutes = require("./routes/pulsa_deposit");
+const attendanceRoutes = require("./routes/attendance");
 const reportRoutes = require("./routes/reports");
 
 const app = express();
@@ -142,7 +144,8 @@ app.use(
       directives: {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com"],
         imgSrc: ["'self'", "data:"],
         connectSrc: ["'self'", "ws:", "wss:"],
       },
@@ -194,6 +197,9 @@ for (const folder of ["products", "categories", "thumbnails"]) {
 // Serve public assets (api-docs.js, favicon, etc.)
 app.use(express.static(path.join(__dirname, "public")));
 
+// Serve web backoffice at /office/
+app.use("/office", express.static(path.join(__dirname, "../../web/dist")));
+
 // Suppress favicon 404
 app.get("/favicon.ico", (req, res) => res.status(204).end());
 
@@ -224,7 +230,13 @@ app.use("/api/sales", salesRoutes);
 app.use("/api/accounting", accountingRoutes);
 app.use("/api/expenses", expenseRoutes);
 app.use("/api/pulsa-deposit", pulsaDepositRoutes);
+app.use("/api/attendance", attendanceRoutes);
 app.use("/api/reports", reportRoutes);
+
+// SPA fallback for /office/* routes - serve index.html for client-side routing
+app.get(/^\/office(\/.*)?$/, (req, res) => {
+  res.sendFile(path.join(__dirname, "../../web/dist/index.html"));
+});
 
 // ── Docs session middleware ───────────────────────────────────────────────────
 const DOCS_SESSION_COOKIE = "docs_session";
@@ -378,6 +390,9 @@ server.listen(PORT, async () => {
 
   // Finalize shifts whose close was requested before today (runs now and every minute).
   startShiftScheduler();
+
+  // Attendance selfies are deleted after 90 days (runs now and every 6 hours).
+  startAttendanceScheduler(pool);
 
   // Broadcast server-info to docs clients every 10 seconds via Socket.IO
   setInterval(() => {

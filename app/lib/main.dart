@@ -9,14 +9,18 @@ import 'package:gg_store_cashier/core/services/cache_manager.dart';
 import 'package:gg_store_cashier/core/services/offline_queue.dart';
 import 'package:gg_store_cashier/core/services/pending_operations_queue.dart';
 import 'package:gg_store_cashier/core/services/orientation_manager.dart';
+import 'package:gg_store_cashier/core/services/auth_debug.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
 import 'core/constants/app_constants.dart';
-import 'core/services/auth_service.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Debug: Log app start and check auth state
+  await AuthDebug.logAppStart();
+  await AuthDebug.printLogs();
 
   await Hive.initFlutter();
   Hive.registerAdapter(CacheEntryAdapter());
@@ -29,17 +33,12 @@ Future<void> main() async {
   await OrientationManager.init();
 
   // Neutral transparent system UI — AnnotatedRegion in the widget tree
-  // handles light/dark icons reactively based on the active theme
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
     ),
   );
 
-  // isOptional: a missing or empty .env still marks dotenv as loaded (with no values), so
-  // ApiConfig falls back to its defaults. Swallowing the error instead left dotenv
-  // uninitialised, and every later dotenv.env read threw NotInitializedError (login broke on
-  // builds made without app/.env). The catch covers a malformed file the same way.
   try {
     await dotenv.load(fileName: '.env', isOptional: true);
   } catch (_) {
@@ -47,7 +46,6 @@ Future<void> main() async {
   }
 
   // In release a widget that throws while building shows a blank grey box; show a readable
-  // message instead. Debug builds keep Flutter's red error screen with the full detail.
   if (kReleaseMode) {
     ErrorWidget.builder = (details) => const Material(
           color: Colors.transparent,
@@ -62,9 +60,6 @@ Future<void> main() async {
           ),
         );
   }
-
-  // Clear non-persistent session if user didn't check "remember me"
-  await AuthService.clearSessionIfNotRemembered();
 
   runApp(
     const ProviderScope(

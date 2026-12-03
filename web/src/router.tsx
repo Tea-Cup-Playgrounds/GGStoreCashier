@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { AppShell, Guard } from './components/AppShell';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { AttendanceBoardPage, AttendanceDevicesPage, AttendanceRecapPage, AttendanceReviewPage, AttendanceSitesPage } from './pages/attendance/AttendancePages';
 import { UsersPage } from './pages/admin/UsersPage';
 import { RolesPage } from './pages/admin/RolesPage';
 import { LocationsPage } from './pages/admin/LocationsPage';
@@ -49,15 +50,16 @@ function NotFound() {
   );
 }
 
-export const router = createBrowserRouter([
-  { path: '/login', element: <LoginPage /> },
-  {
-    element: <RequireAuth />,
-    children: [
-      {
-        element: <AppShell />,
-        children: [
-          { index: true, element: <DashboardPage /> },
+export const router = createBrowserRouter(
+  [
+    { path: '/login', element: <LoginPage /> },
+    {
+      element: <RequireAuth />,
+      children: [
+        {
+          element: <AppShell />,
+          children: [
+            { index: true, element: <DashboardPage /> },
           { path: 'users', element: page('/users', <UsersPage />) },
           { path: 'roles', element: page('/roles', <RolesPage />) },
           { path: 'locations', element: page('/locations', <LocationsPage />) },
@@ -94,9 +96,16 @@ export const router = createBrowserRouter([
           { path: 'accounting/accounts', element: page('/accounting/accounts', <AccountsPage />) },
           { path: 'accounting/periods', element: page('/accounting/periods', <PeriodsPage />) },
           { path: 'accounting/mappings', element: page('/accounting/mappings', <MappingsPage />) },
+          { path: 'attendance', element: page('/attendance', <AttendanceBoardPage />) },
+          { path: 'attendance/review', element: page('/attendance/review', <AttendanceReviewPage />) },
+          { path: 'attendance/recap', element: page('/attendance/recap', <AttendanceRecapPage />) },
+          { path: 'attendance/devices', element: page('/attendance/devices', <AttendanceDevicesPage />) },
+          { path: 'attendance/sites', element: page('/attendance/sites', <AttendanceSitesPage />) },
           { path: '*', element: <NotFound /> },
         ],
       },
     ],
   },
-]);
+],
+{ basename: '/office' },
+);

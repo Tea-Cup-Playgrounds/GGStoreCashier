@@ -39,6 +39,10 @@ const PERMISSIONS = {
     'reports.view_location': { group: 'reports', description: 'Melihat laporan lokasi sendiri' },
     'reports.view_all': { group: 'reports', description: 'Melihat laporan semua lokasi' },
 
+    'attendance.clock': { group: 'attendance', description: 'Absen masuk dan pulang' },
+    'attendance.view_location': { group: 'attendance', description: 'Melihat kehadiran karyawan di lokasi' },
+    'attendance.manage': { group: 'attendance', description: 'Menyetujui perangkat, memeriksa absen mencurigakan, absen manual' },
+
     'users.manage': { group: 'admin', description: 'Mengelola pengguna dan penugasan lokasi' },
     'roles.manage': { group: 'admin', description: 'Mengelola role dan izin' },
     'locations.manage': { group: 'admin', description: 'Mengelola cabang dan gudang' },

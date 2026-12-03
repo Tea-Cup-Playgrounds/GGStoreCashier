@@ -681,3 +681,135 @@ export interface MonthlyRecap {
     pulsa_balance: number;
   } | null;
 }
+
+// ── attendance (absensi) ──
+
+export interface AttendanceFlag {
+  code: string;
+  label: string;
+  /** true = the clock-in was rejected for it */
+  hard: boolean;
+  weight: number;
+}
+
+export interface AttendanceSample {
+  lat: number;
+  lng: number;
+  accuracy: number;
+  mocked: boolean;
+  time: number | null;
+}
+
+export interface AttendanceEvent {
+  id: string;
+  user_id: number;
+  user_name: string;
+  location_id: number;
+  location_code: string;
+  location_name: string;
+  type: 'in' | 'out';
+  occurred_at: string;
+  source: 'phone' | 'kiosk' | 'manual';
+  device_id: string | null;
+  device_label: string | null;
+  device_kind: 'personal' | 'kiosk' | null;
+  device_platform: string | null;
+  device_time: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  accuracy_m: number | null;
+  distance_m: number | null;
+  gps_samples: AttendanceSample[] | null;
+  qr_ok: boolean | null;
+  has_selfie: boolean;
+  selfie_purged_at: string | null;
+  liveness: Record<string, unknown> | null;
+  flags: AttendanceFlag[];
+  risk_score: number;
+  status: 'accepted' | 'flagged' | 'rejected' | 'void';
+  note: string | null;
+  created_by: number | null;
+  created_by_name: string | null;
+  reviewed_by_name: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  voided_by_name: string | null;
+  voided_at: string | null;
+  void_reason: string | null;
+  ip: string | null;
+  user_agent: string | null;
+}
+
+export interface AttendanceDaySummary {
+  status: 'absent' | 'working' | 'done';
+  first_in: string | null;
+  last_out: string | null;
+  minutes: number;
+  flags: string[];
+  pending_review: number;
+  rejected: number;
+  manual: number;
+}
+
+export interface AttendanceSiteSettings {
+  enabled: boolean;
+  latitude: number | null;
+  longitude: number | null;
+  radius_m: number;
+  require_selfie: boolean;
+  require_qr: boolean;
+  require_for_shift: boolean;
+}
+
+export interface AttendanceBoard {
+  date: string;
+  site: AttendanceSiteSettings | null;
+  people: Array<AttendanceDaySummary & { user_id: number; name: string; has_pin: boolean | null; events: AttendanceEvent[] }>;
+}
+
+export interface AttendanceRecap {
+  month: string;
+  people: Array<{
+    user_id: number;
+    name: string;
+    days_present: number;
+    minutes: number;
+    flagged_days: number;
+    pending_review: number;
+    rejected: number;
+    manual: number;
+    days: Array<AttendanceDaySummary & { date: string }>;
+  }>;
+}
+
+export interface AttendanceDevice {
+  id: string;
+  kind: 'personal' | 'kiosk';
+  user_id: number | null;
+  user_name: string | null;
+  location_id: number | null;
+  location_code: string | null;
+  device_uid: string;
+  label: string | null;
+  platform: string | null;
+  status: 'pending' | 'active' | 'revoked';
+  requested_at: string;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  revoked_by_name: string | null;
+  revoked_at: string | null;
+  revoke_reason: string | null;
+  last_seen_at: string | null;
+  user_locations: string[];
+  is_self: boolean;
+}
+
+export interface AttendanceSiteRow {
+  id: number;
+  code: string;
+  name: string;
+  type: 'branch' | 'warehouse';
+  site: AttendanceSiteSettings | null;
+  kiosks: number;
+  kiosk_last_seen_at: string | null;
+}

@@ -273,6 +273,38 @@ const groups = [
     ]
   },
   {
+    name: 'Attendance (absensi)', icon: '🕘', prefix: '/api/attendance',
+    endpoints: [
+      { method: 'GET', path: '/api/attendance/me', auth: 'attendance.clock', desc: 'The clock-in screen: locations where you may clock in (with their settings), this phone (?device_uid), whether another phone of yours is active, has_pin, today (open, last) and today\'s events.', errors: [] },
+      { method: 'POST', path: '/api/attendance/devices', auth: 'attendance.clock', desc: 'Register this phone. Body: { device_uid, platform?, label? }. Starts pending; a manager approves it. One device per employee and one employee per device (409 if another account uses it).', errors: [{ code: 409, msg: 'Device used by another account, or registered as a kiosk' }] },
+      { method: 'POST', path: '/api/attendance/pin', auth: 'attendance.clock', desc: 'Set the 6-digit kiosk PIN. Body: { password, pin }. Rejects 000000, 123456 and similar.', errors: [{ code: 400, msg: 'Wrong password / PIN too easy' }] },
+      { method: 'POST', path: '/api/attendance/challenge', auth: 'attendance.clock (phone) | clock or manage (kiosk)', desc: 'One-time nonce for the next clock-in, valid 120 s. Body: { location_id, device_uid, mode: phone | kiosk }. Phone: the device must be your approved phone. Kiosk: the device must be that location\'s kiosk.', response: { nonce: 'uuid', expires_at: '2026-11-29T01:02:00.000Z', server_time: '2026-11-29T01:00:00.000Z', site: { enabled: true, radius_m: 100, require_selfie: true, require_qr: true } }, errors: [{ code: 403, msg: 'Phone not approved / not the kiosk of this location' }] },
+      {
+        method: 'POST', path: '/api/attendance/clock', auth: 'required (see desc)',
+        desc: 'Clock in or out. multipart/form-data: payload (JSON) + selfie (JPEG/PNG ≤ 4 MB, required when the site requires a selfie). payload: { nonce, location_id, type: in | out, mode: phone | kiosk, device_uid, device_time, samples: [{ lat, lng, accuracy, mocked, time }], qr_code?, liveness?: { checked, passed, method }, user_id + pin (kiosk) }. The server keeps the time and decides: hard flags (mock_location, outside_geofence, no_location, qr_missing, qr_invalid) → rejected (stored as a trail); soft flags (low_accuracy, static_location, stale_location, few_samples, clock_skew, liveness_unverified, liveness_failed, kiosk_outside) → flagged for a manager; otherwise accepted. 201 even when rejected.',
+        response: { message: 'Absen masuk tercatat', event: { id: 'uuid', user_id: 3, location_id: 2, type: 'in', occurred_at: '2026-11-29T01:00:00.000Z', source: 'phone', status: 'accepted', flags: [], risk_score: 0, distance_m: 12, qr_ok: true, has_selfie: true } },
+        errors: [{ code: 409, msg: 'Nonce used/expired, already clocked in, not clocked in, clock out at another location' }, { code: 400, msg: 'Selfie required / wrong PIN' }, { code: 429, msg: 'Too many wrong PINs (15 min lock)' }],
+      },
+      { method: 'POST', path: '/api/attendance/kiosks', auth: 'attendance.manage', desc: 'Turn this tablet into the location\'s kiosk. Body: { device_uid, location_id, label?, platform? }. Active at once.', errors: [{ code: 409, msg: 'Device is someone\'s phone / kiosk of another location' }] },
+      { method: 'GET', path: '/api/attendance/kiosk', auth: 'attendance.clock | attendance.manage at the kiosk\'s location', desc: 'The kiosk (?device_uid): its location, settings and staff with today\'s state (open, here) and has_pin.', errors: [{ code: 404, msg: 'Not a kiosk (or revoked)' }] },
+      { method: 'GET', path: '/api/attendance/kiosk/qr', auth: 'as above', desc: 'The rotating QR for phones to scan (?device_uid). Changes every 30 s; the current and the previous code are accepted.', response: { code: 'GGABSEN.2.59322880.a1b2c3d4e5f6a7b8c9d0', expires_in: 18 }, errors: [] },
+      { method: 'GET', path: '/api/attendance/events', auth: 'required', desc: 'Clock-ins (?location_id, from, to, status, user_id). Managers (view_location / manage) see their locations; everyone else only their own.', errors: [] },
+      { method: 'GET', path: '/api/attendance/events/:id', auth: 'own event or view_location', desc: 'One event with flags, GPS, liveness, review and void details.', errors: [] },
+      { method: 'GET', path: '/api/attendance/events/:id/selfie', auth: 'own event or view_location', desc: 'The selfie (private file, sent with the session; deleted after 90 days).', errors: [{ code: 404, msg: 'No photo / photo deleted' }] },
+      { method: 'GET', path: '/api/attendance/board', auth: 'attendance.view_location', desc: 'A location\'s day (?location_id, date): each staff member\'s status (absent | working | done), first in, last out, minutes, flags, pending_review, rejected, has_pin and events.', errors: [] },
+      { method: 'GET', path: '/api/attendance/recap', auth: 'attendance.view_location', desc: 'Monthly recap (?location_id, month=YYYY-MM): days present, minutes, flagged days, pending, rejected and manual counts per employee, with each day.', errors: [] },
+      { method: 'POST', path: '/api/attendance/events/:id/review', auth: 'attendance.manage', desc: 'Settle a flagged clock-in. Body: { decision: approve | reject, note } (note required to reject). Not your own.', errors: [{ code: 403, msg: 'Your own clock-in' }, { code: 409, msg: 'Not flagged' }] },
+      { method: 'POST', path: '/api/attendance/events/:id/void', auth: 'attendance.manage', desc: 'Cancel a wrong clock-in / clock-out. Body: { reason }. It stays listed as void. Not your own.', errors: [] },
+      { method: 'POST', path: '/api/attendance/manual', auth: 'attendance.manage', desc: 'Record one for someone who could not clock in. Body: { user_id, location_id, type, occurred_at, reason }. At most 7 days back, never for yourself; marked manual with your name.', errors: [] },
+      { method: 'GET', path: '/api/attendance/devices', auth: 'attendance.manage', desc: 'Phones and kiosks of the people and locations you manage (?status=pending|active|revoked).', errors: [] },
+      { method: 'POST', path: '/api/attendance/devices/:id/approve', auth: 'attendance.manage', desc: 'Approve a pending phone; the employee\'s previous active phone is revoked. Not your own.', errors: [] },
+      { method: 'POST', path: '/api/attendance/devices/:id/revoke', auth: 'attendance.manage', desc: 'Revoke a phone or kiosk. Body: { reason }.', errors: [] },
+      { method: 'POST', path: '/api/attendance/users/:id/pin-reset', auth: 'attendance.manage', desc: 'Clear an employee\'s kiosk PIN; they set a new one in the app.', errors: [] },
+      { method: 'GET', path: '/api/attendance/sites', auth: 'required', desc: 'Attendance settings per location you can see; can_edit = owner.', errors: [] },
+      { method: 'PUT', path: '/api/attendance/sites/:locationId', auth: 'settings.manage (owner)', desc: 'Body: { enabled, latitude, longitude, radius_m (30–2000), require_selfie, require_qr, require_for_shift, regenerate_qr? }. Enabling needs coordinates. require_for_shift: a cashier must clock in before opening a shift.', errors: [] },
+    ]
+  },
+  {
     name: 'Dashboard & analytics', icon: '📈', prefix: '/api/dashboard',
     endpoints: [
       {

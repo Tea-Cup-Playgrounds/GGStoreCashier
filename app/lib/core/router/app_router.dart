@@ -23,6 +23,7 @@ import 'package:gg_store_cashier/features/users/presentation/pages/user_manageme
 import 'package:gg_store_cashier/features/vouchers/presentation/pages/voucher_management_page.dart';
 import 'package:gg_store_cashier/features/vouchers/presentation/pages/voucher_form_page.dart';
 import 'package:gg_store_cashier/core/models/voucher.dart';
+import 'package:gg_store_cashier/features/attendance/presentation/pages/attendance_page.dart';
 import 'package:gg_store_cashier/shared/layout/scaffold_with_bottom_navbar.dart';
 
 mixin AppRouter {
@@ -48,6 +49,7 @@ mixin AppRouter {
   static const String categoryForm = '/inventory/category/form';
   static const String voucherCreate = '/vouchers/new';
   static const String voucherEdit = '/vouchers/edit/:id';
+  static const String attendance = '/attendance';
 
   static final _rootNavigatorKey = GlobalKey<NavigatorState>();
   static final homeNavKey = GlobalKey<NavigatorState>();
@@ -185,6 +187,12 @@ mixin AppRouter {
         name: 'syncQueue',
         pageBuilder: (context, state) =>
             TransitionFactory.getSlideBuilder(context: context, state: state, child: const SyncQueuePage()),
+      ),
+      GoRoute(
+        path: AppRouter.attendance,
+        name: 'attendance',
+        pageBuilder: (context, state) =>
+            TransitionFactory.getSlideBuilder(context: context, state: state, child: const AttendancePage()),
       ),
       // Pages with bottom nav scaffold
       StatefulShellRoute.indexedStack(

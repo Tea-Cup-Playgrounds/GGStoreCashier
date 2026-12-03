@@ -36,6 +36,11 @@ import {
   Wallet,
   Lock,
   X,
+  UserCheck,
+  ShieldAlert,
+  CalendarCheck,
+  TabletSmartphone,
+  MapPinned,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import type { Access } from '../auth/access';
@@ -101,6 +106,16 @@ const NAV: Array<{ title: string; items: NavItem[] }> = [
       { to: '/accounting/accounts', label: 'Bagan Akun', icon: ListTree, visible: (a) => a.can('accounting.view') },
       { to: '/accounting/periods', label: 'Periode', icon: Landmark, visible: (a) => a.can('accounting.view') },
       { to: '/accounting/mappings', label: 'Pemetaan Akun', icon: Receipt, visible: (a) => a.can('accounting.view') },
+    ],
+  },
+  {
+    title: 'Absensi',
+    items: [
+      { to: '/attendance', label: 'Kehadiran', icon: UserCheck, visible: (a) => a.canAny('attendance.view_location', 'attendance.manage') },
+      { to: '/attendance/review', label: 'Perlu Dicek', icon: ShieldAlert, visible: (a) => a.canAny('attendance.view_location', 'attendance.manage') },
+      { to: '/attendance/recap', label: 'Rekap Absensi', icon: CalendarCheck, visible: (a) => a.canAny('attendance.view_location', 'attendance.manage') },
+      { to: '/attendance/devices', label: 'Perangkat Absensi', icon: TabletSmartphone, visible: (a) => a.can('attendance.manage') },
+      { to: '/attendance/sites', label: 'Lokasi Absensi', icon: MapPinned, visible: (a) => a.canAny('settings.manage', 'attendance.view_location', 'attendance.manage') },
     ],
   },
   {

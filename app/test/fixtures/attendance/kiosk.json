@@ -1,0 +1,47 @@
+{
+  "device": {
+    "id": "01a224c5-f64e-72e8-9167-9925263e1ea4",
+    "label": "Tablet kasir BR01",
+    "location_id": 2,
+    "location_code": "BR01",
+    "location_name": "Cabang 1"
+  },
+  "site": {
+    "enabled": true,
+    "latitude": -5.1477,
+    "longitude": 119.4327,
+    "radius_m": 100,
+    "require_selfie": true,
+    "require_qr": true,
+    "require_for_shift": false
+  },
+  "staff": [
+    {
+      "id": 2,
+      "name": "Admin Cabang Satu",
+      "has_pin": false,
+      "today": {
+        "open": false,
+        "here": false,
+        "last": null
+      }
+    },
+    {
+      "id": 3,
+      "name": "Kasir Cabang Satu",
+      "has_pin": true,
+      "today": {
+        "open": false,
+        "here": false,
+        "last": {
+          "id": "01a224c8-655c-7c66-b316-ef5262f930b0",
+          "type": "out",
+          "location_id": 2,
+          "location_code": "BR01",
+          "occurred_at": "2026-11-29T00:50:00.000Z",
+          "status": "accepted"
+        }
+      }
+    }
+  ]
+}

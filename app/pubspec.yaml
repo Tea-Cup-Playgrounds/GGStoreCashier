@@ -70,6 +70,9 @@ dependencies:
   # Classic-Bluetooth receipt printers. Pinned: 1.2.2+ needs Flutter >= 3.44, the project uses 3.38.5 (.fvmrc).
   print_bluetooth_thermal: ^1.2.5
   material_ui: ^0.0.1
+  camera: ^0.12.2
+  google_mlkit_face_detection: ^1.0.3
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

@@ -3,6 +3,7 @@ const pool = require('../db');
 const { authenticateToken, requirePermission } = require('../middleware/auth');
 const { logAudit } = require('../services/audit');
 const shifts = require('../services/shifts');
+const attendance = require('../services/attendance');
 const { AppError, withTransaction } = require('../utils/transaction');
 const { requireLocation, parseMoney } = require('../utils/request');
 const { uuidv7 } = require('../utils/uuid');
@@ -98,6 +99,9 @@ router.post('/', requirePermission('cash_session.open'), requireLocation, async 
         if (active.length > 0) {
             throw new AppError('Shift sebelumnya sedang dalam proses tutup (otomatis pukul 00:00). Batalkan penutupannya untuk lanjut berjualan, atau tutup final sekarang.', 409);
         }
+        // Where attendance is on, only someone clocked in here may open the drawer.
+        const blocked = await attendance.shiftBlockedReason(conn, req.user.id, req.locationId);
+        if (blocked) throw new AppError(blocked, 409);
         const id = uuidv7();
         await conn.execute(
             'INSERT INTO cash_sessions (id, location_id, device_id, opened_by, opened_at, opening_cash) VALUES (?, ?, ?, ?, NOW(3), ?)',

@@ -1,4 +1,5 @@
 const pool = require('../db');
+const { shiftBlockedReason } = require('./attendance');
 const posting = require('./posting');
 const { logAudit } = require('./audit');
 const { uuidv7 } = require('../utils/uuid');
@@ -177,6 +178,8 @@ const timeReached = (hhmm, now = new Date()) => {
 const maybeAutoOpen = async (req, locationId) => {
     const settings = await loadShiftSettings(pool, locationId);
     if (!settings.auto_open || !timeReached(settings.auto_open_time)) return null;
+    // Where attendance is on, the shift opens only for someone clocked in at this location.
+    if (await shiftBlockedReason(pool, req.user.id, locationId)) return null;
 
     const conn = await pool.getConnection();
     try {

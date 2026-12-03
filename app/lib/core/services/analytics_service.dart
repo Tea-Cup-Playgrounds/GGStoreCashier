@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import '../config/api_config.dart';
 import '../models/business_overview.dart';
@@ -5,7 +6,7 @@ import 'auth_service.dart';
 import 'cache_manager.dart';
 
 Map<String, dynamic> _castMap(dynamic m) =>
-    Map<String, dynamic>.from(m as Map);
+    json.decode(json.encode(m)) as Map<String, dynamic>;
 
 List<Map<String, dynamic>> _castList(dynamic l) =>
     (l as List).map(_castMap).toList();

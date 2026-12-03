@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
 import '../config/api_config.dart';
@@ -32,7 +33,8 @@ class BranchService {
     if (!forceRefresh && CacheManager.isValid(key)) {
       final entry = CacheManager.get(key);
       if (entry != null) {
-        return Branch.fromJson(Map<String, dynamic>.from(entry.data as Map));
+        final data = json.decode(json.encode(entry.data)) as Map<String, dynamic>;
+        return Branch.fromJson(data);
       }
     }
 
@@ -47,7 +49,8 @@ class BranchService {
       if (entry != null) {
         entry.isStale = true;
         lastFetchWasStale = true;
-        return Branch.fromJson(Map<String, dynamic>.from(entry.data as Map));
+        final data = json.decode(json.encode(entry.data)) as Map<String, dynamic>;
+        return Branch.fromJson(data);
       }
       final isOffline =
           ConnectivityMonitor.instance.currentStatus == ConnectivityStatus.offline;
