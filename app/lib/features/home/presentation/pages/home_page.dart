@@ -41,7 +41,7 @@ class _HomePageState extends ConsumerState<HomePage>
   late List<Animation<double>> _fadeAnimations;
 
   DashboardStats? _stats;
-  bool _isLoading = false; // Start false, only show skeleton if slow
+  bool _isLoading = true; // Start true: show skeleton while loading user role and data
   String? _error;
   bool _isDataStale = false;
 
@@ -116,20 +116,14 @@ class _HomePageState extends ConsumerState<HomePage>
 
   Future<void> _loadDashboard({bool forceRefresh = false}) async {
     final startTime = DateTime.now();    
-    // Show skeleton only if load takes more than 300ms (slow network)
-    bool showedSkeleton = false;
-    final skeletonTimer = Timer(const Duration(milliseconds: 300), () {
-      if (mounted && _stats == null) {
-        setState(() => _isLoading = true);
-        showedSkeleton = true;
-      }
-    });
+    
+    if (mounted && _stats == null) {
+      setState(() => _isLoading = true);
+    }
     
     try {
       final stats = await DashboardService.getStats(forceRefresh: forceRefresh);
       final elapsed = DateTime.now().difference(startTime).inMilliseconds;
-      
-      skeletonTimer.cancel();
       
       if (mounted) {
         setState(() {
@@ -141,8 +135,6 @@ class _HomePageState extends ConsumerState<HomePage>
       }
     } catch (e) {
       final elapsed = DateTime.now().difference(startTime).inMilliseconds;
-      
-      skeletonTimer.cancel();
       
       if (mounted) {
         setState(() {
@@ -174,6 +166,13 @@ class _HomePageState extends ConsumerState<HomePage>
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final user = authState.user;
+
+    // Wait for auth to fully initialize before showing any dashboard
+    if (user == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
     final access = ref.watch(currentAccessProvider);
 
@@ -214,7 +213,7 @@ class _HomePageState extends ConsumerState<HomePage>
                                 statsColumns,
                                 quickActionsColumns,
                                 canAddStock,
-                                user?.name ?? 'User',
+                                user.name,
                                 _isDataStale,
                               )
                             : _buildSkeletonLoader(screenType),

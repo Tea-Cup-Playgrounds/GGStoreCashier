@@ -26,7 +26,10 @@
     "test:integration": "node --test --test-concurrency=1 \"API/test/integration/*.test.js\""
   },
   "nodemonConfig": {
-    "watch": ["API/src", ".env"],
+    "watch": [
+      "API/src",
+      ".env"
+    ],
     "ext": "js,json,html"
   },
   "keywords": [],
@@ -51,5 +54,9 @@
     "mysql2": "3.15.0",
     "nodemon": "3.1.10",
     "socket.io": "4.8.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "playwright": "^1.65.2"
   }
 }

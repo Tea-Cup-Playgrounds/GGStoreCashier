@@ -518,7 +518,7 @@ class _MonthCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        _Delta(change: month.revenueChange, comparedWith: 'vs tanggal 1–${now.day} bulan lalu'),
+        _Delta(change: month.revenueChange, comparedWith: 'vs bulan lalu'),
         const SizedBox(height: 16),
         Divider(height: 1, color: t.border),
         const SizedBox(height: 14),
