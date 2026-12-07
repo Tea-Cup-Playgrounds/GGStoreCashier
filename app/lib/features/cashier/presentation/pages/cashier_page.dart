@@ -50,11 +50,14 @@ class CashierPage extends ConsumerStatefulWidget {
   ConsumerState<CashierPage> createState() => _CashierPageState();
 }
 
-class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderStateMixin {
+class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   CashierView _currentView = CashierView.products;
   final List<CartItem> _cart = [];
   final TextEditingController _searchController = TextEditingController();
   final TextEditingController _couponController = TextEditingController();
+
+  @override
+  bool get wantKeepAlive => true;
 
   Map<String, dynamic>? _appliedCoupon;
   bool _isApplyingCoupon = false;
@@ -784,6 +787,7 @@ class _CashierPageState extends ConsumerState<CashierPage> with TickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    super.build(context); // Keep page alive
     final screenType = getScreenType(context);
     final orientation = getOrientation(context);
 

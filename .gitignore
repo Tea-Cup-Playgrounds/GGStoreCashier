@@ -7,5 +7,6 @@ ApplicationFeature.txt
 .idea
 .vscode
 AGENTS.md
+reports/
 
 API/uploads

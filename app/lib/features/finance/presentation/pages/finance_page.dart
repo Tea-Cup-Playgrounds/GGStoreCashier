@@ -39,12 +39,15 @@ class FinancePage extends ConsumerStatefulWidget {
   ConsumerState<FinancePage> createState() => _FinancePageState();
 }
 
-class _FinancePageState extends ConsumerState<FinancePage> {
+class _FinancePageState extends ConsumerState<FinancePage> with AutomaticKeepAliveClientMixin {
   ExpenseList? _expenses;
   PulsaDeposit? _deposit;
   ProfitLoss? _profit;
   bool _loading = false;
   String? _error;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -98,6 +101,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context); // Keep page alive
     final cs = Theme.of(context).colorScheme;
     final access = ref.watch(currentAccessProvider);
     final location = _summaryLocation(access, const ['expenses.manage', 'accounting.view']);

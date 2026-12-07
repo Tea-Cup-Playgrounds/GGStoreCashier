@@ -28,10 +28,13 @@ class InventoryPage extends ConsumerStatefulWidget {
   ConsumerState<InventoryPage> createState() => _InventoryPageState();
 }
 
-class _InventoryPageState extends ConsumerState<InventoryPage> with SingleTickerProviderStateMixin {
+class _InventoryPageState extends ConsumerState<InventoryPage> with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   late final TextEditingController searchController;
   late TabController _tabController;
   InventoryFilter _currentFilter = InventoryFilter.all;
+
+  @override
+  bool get wantKeepAlive => true;
 
   List<CatalogProduct> _products = [];
   bool _isLoadingProducts = true;
@@ -129,6 +132,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
+    super.build(context); // Keep page alive
     final cs = Theme.of(context).colorScheme;
     final isDark = cs.brightness == Brightness.dark;
     final access = ref.watch(accessProvider).valueOrNull;

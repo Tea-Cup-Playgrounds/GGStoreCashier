@@ -186,6 +186,13 @@ app.use(
     limit: "1mb",
   }),
 );
+// Express 5 leaves req.body undefined when a request has no body (Express 4 gave {}). Routes read
+// optional fields such as req.body.date, and the app posts actions like "send transfer" or
+// "post receipt" without a body, so keep the Express 4 behaviour.
+app.use((req, _res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+});
 app.use(cookieParser());
 app.use(morgan("dev"));
 

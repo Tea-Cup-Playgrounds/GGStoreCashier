@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as dev;
 import 'package:flutter/foundation.dart';
@@ -89,12 +90,14 @@ class DeviceService {
 
   // ── Permissions ────────────────────────────────────────────────────────────
 
+  /// "Nearby devices" (Android 12+). Location is not required: the manifest declares
+  /// BLUETOOTH_SCAN with neverForLocation, and on Android 11 and older (where these two are
+  /// granted automatically) flutter_blue_plus asks for location itself when the scan starts.
   static Future<bool> requestBluetoothPermissions() async {
     if (defaultTargetPlatform == TargetPlatform.android) {
       final statuses = await [
         Permission.bluetoothScan,
         Permission.bluetoothConnect,
-        Permission.location,
       ].request();
       return statuses.values.every((s) => s.isGranted);
     }
@@ -103,38 +106,71 @@ class DeviceService {
 
   // ── Bluetooth Scan ─────────────────────────────────────────────────────────
 
-  /// Scans for nearby Bluetooth devices for [duration] seconds.
-  /// Returns a stream of discovered devices.
+  /// Scans for nearby Bluetooth (BLE) devices for [duration] and returns them as they are found.
+  /// The stream closes when the scan ends (timeout, Bluetooth turned off, or an error), so
+  /// listeners get onDone. Cancelling the subscription stops the scan.
+  ///
+  /// FlutterBluePlus.startScan returns as soon as scanning starts, and its result streams never
+  /// close, so the end of the scan is taken from FlutterBluePlus.isScanning instead.
   static Stream<DiscoveredDevice> scanBluetooth({
     Duration duration = const Duration(seconds: 5),
-  }) async* {
-    final granted = await requestBluetoothPermissions();
-    if (!granted) return;
+  }) {
+    final controller = StreamController<DiscoveredDevice>();
+    StreamSubscription<List<ScanResult>>? resultsSub;
+    StreamSubscription<bool>? scanningSub;
+    var finished = false;
 
-    try {
-      final isOn = await FlutterBluePlus.adapterState.first;
-      if (isOn != BluetoothAdapterState.on) return;
-
-      await FlutterBluePlus.startScan(timeout: duration);
-
-      await for (final results in FlutterBluePlus.scanResults) {
-        for (final r in results) {
-          final name = r.device.platformName.isNotEmpty
-              ? r.device.platformName
-              : 'Unknown (${r.device.remoteId.str.substring(0, 8)})';
-          yield DiscoveredDevice(
-            id: r.device.remoteId.str,
-            name: name,
-            connectionType: DeviceConnectionType.bluetooth,
-            rssi: r.rssi,
-          );
+    Future<void> finish() async {
+      if (finished) return;
+      finished = true;
+      await resultsSub?.cancel();
+      await scanningSub?.cancel();
+      if (FlutterBluePlus.isScanningNow) {
+        try {
+          await FlutterBluePlus.stopScan();
+        } catch (e) {
+          dev.log('BT stopScan error: $e');
         }
       }
-    } catch (e) {
-      dev.log('BT scan error: $e');
-    } finally {
-      await FlutterBluePlus.stopScan();
+      if (!controller.isClosed) await controller.close();
     }
+
+    controller.onListen = () async {
+      try {
+        if (!await requestBluetoothPermissions()) return await finish();
+        final state = await FlutterBluePlus.adapterState.first;
+        if (state != BluetoothAdapterState.on || finished) return await finish();
+
+        resultsSub = FlutterBluePlus.onScanResults.listen((results) {
+          for (final r in results) {
+            if (controller.isClosed) return;
+            final id = r.device.remoteId.str;
+            final name = r.device.platformName.isNotEmpty
+                ? r.device.platformName
+                : r.advertisementData.advName.isNotEmpty
+                    ? r.advertisementData.advName
+                    : 'Unknown (${id.length > 8 ? id.substring(0, 8) : id})';
+            controller.add(DiscoveredDevice(
+              id: id,
+              name: name,
+              connectionType: DeviceConnectionType.bluetooth,
+              rssi: r.rssi,
+            ));
+          }
+        }, onError: (Object e) => dev.log('BT scan results error: $e'));
+
+        await FlutterBluePlus.startScan(timeout: duration);
+        if (finished) return await finish();
+        // isScanning re-emits its latest value (true right after startScan) and turns false
+        // when the timeout fires or the scan is stopped.
+        scanningSub = FlutterBluePlus.isScanning.where((scanning) => !scanning).listen((_) => finish());
+      } catch (e) {
+        dev.log('BT scan error: $e');
+        await finish();
+      }
+    };
+    controller.onCancel = finish;
+    return controller.stream;
   }
 
   /// Returns current Bluetooth adapter state stream.

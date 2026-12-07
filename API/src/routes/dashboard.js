@@ -87,7 +87,38 @@ router.get('/', async (req, res) => {
             branchParam
         );
 
+        // Stock summary for the locations where the user sees stock (warehouses included), for the
+        // home screen of people who do not sell, e.g. warehouse staff. Not narrowed by location_id.
+        let stock = null;
+        if (req.access.can('stock.view')) {
+            const stockScope = req.access.locationsFor('stock.view');
+            const stockIn = (column) => (stockScope === null ? '' : `AND ${column} IN (${stockScope.map(() => '?').join(', ') || 'NULL'})`);
+            const stockParam = stockScope ?? [];
+            const [[levels]] = await pool.execute(
+                `SELECT COALESCE(SUM(GREATEST(soh.qty, 0)), 0) AS units,
+                        COALESCE(SUM(soh.qty > 0 AND soh.qty <= 5), 0) AS low,
+                        COALESCE(SUM(soh.qty <= 0), 0) AS out_of_stock
+                 FROM stock_on_hand soh
+                 JOIN product_variants v ON v.id = soh.variant_id AND v.deleted_at IS NULL AND v.is_active = 1
+                 JOIN products p ON p.id = v.product_id AND p.deleted_at IS NULL AND p.is_active = 1
+                 WHERE 1=1 ${stockIn('soh.location_id')}`,
+                stockParam
+            );
+            const [[incoming]] = await pool.execute(
+                `SELECT COUNT(*) AS count FROM stock_transfers t
+                 WHERE t.status IN ('sent', 'partially_received') ${stockIn('t.to_location_id')}`,
+                stockParam
+            );
+            stock = {
+                unitsOnHand: Number(levels.units),
+                lowStockCount: Number(levels.low),
+                outOfStockCount: Number(levels.out_of_stock),
+                incomingTransfers: Number(incoming.count),
+            };
+        }
+
         res.json({
+            stock,
             stats: {
                 todayRevenue: parseFloat(todayRevenue[0].revenue),
                 todayTransactions: parseInt(todayRevenue[0].count),

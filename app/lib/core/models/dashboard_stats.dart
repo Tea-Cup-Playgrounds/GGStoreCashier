@@ -7,6 +7,9 @@ class DashboardStats {
   final int outOfStockCount;
   final List<RecentTransaction> recentTransactions;
 
+  /// Stock at the locations where the user sees stock (warehouses included); null without stock.view.
+  final StockSummary? stock;
+
   const DashboardStats({
     required this.todayRevenue,
     required this.todayTransactions,
@@ -15,6 +18,7 @@ class DashboardStats {
     required this.lowStockCount,
     required this.outOfStockCount,
     required this.recentTransactions,
+    this.stock,
   });
 
   factory DashboardStats.fromJson(Map<String, dynamic> json) {
@@ -28,6 +32,7 @@ class DashboardStats {
       lowStockCount: _toInt(stats['lowStockCount']),
       outOfStockCount: _toInt(stats['outOfStockCount']),
       recentTransactions: txList.map((e) => RecentTransaction.fromJson(e)).toList(),
+      stock: json['stock'] is Map ? StockSummary.fromJson(Map<String, dynamic>.from(json['stock'] as Map)) : null,
     );
   }
 
@@ -43,6 +48,28 @@ class DashboardStats {
     if (v is int) return v;
     return int.tryParse(v.toString()) ?? 0;
   }
+}
+
+class StockSummary {
+  final int unitsOnHand;
+  final int lowStockCount;
+  final int outOfStockCount;
+  /// Transfers sent to the user's locations and not fully received yet.
+  final int incomingTransfers;
+
+  const StockSummary({
+    required this.unitsOnHand,
+    required this.lowStockCount,
+    required this.outOfStockCount,
+    required this.incomingTransfers,
+  });
+
+  factory StockSummary.fromJson(Map<String, dynamic> json) => StockSummary(
+        unitsOnHand: DashboardStats._toInt(json['unitsOnHand']),
+        lowStockCount: DashboardStats._toInt(json['lowStockCount']),
+        outOfStockCount: DashboardStats._toInt(json['outOfStockCount']),
+        incomingTransfers: DashboardStats._toInt(json['incomingTransfers']),
+      );
 }
 
 class RecentTransaction {

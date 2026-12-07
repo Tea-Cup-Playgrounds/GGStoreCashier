@@ -248,8 +248,8 @@ class _NavItemData {
 
 List<_NavItemData> _navItems(int pendingCount, UserAccess access) => [
       const _NavItemData(Icons.home_outlined, Icons.home, 'Home', branch: 0),
-      _NavItemData(Icons.shopping_cart_outlined, Icons.shopping_cart, 'Cashier', branch: 1, badge: pendingCount),
-      const _NavItemData(Icons.inventory_2_outlined, Icons.inventory_2, 'Inventory', branch: 2),
+      if (access.canSell) _NavItemData(Icons.shopping_cart_outlined, Icons.shopping_cart, 'Cashier', branch: 1, badge: pendingCount),
+      if (access.canSeeInventory) const _NavItemData(Icons.inventory_2_outlined, Icons.inventory_2, 'Inventory', branch: 2),
       if (canUseFinance(access)) const _NavItemData(Icons.account_balance_wallet_outlined, Icons.account_balance_wallet, 'Finance', branch: 4),
       const _NavItemData(Icons.settings_outlined, Icons.settings, 'Settings', branch: 3),
     ];

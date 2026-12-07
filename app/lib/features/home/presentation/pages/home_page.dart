@@ -35,7 +35,7 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   late AnimationController _animationController;
   late List<Animation<Offset>> _slideAnimations;
   late List<Animation<double>> _fadeAnimations;
@@ -48,6 +48,9 @@ class _HomePageState extends ConsumerState<HomePage>
   ProviderSubscription<RealtimeTransactionState>? _txSub;
   ProviderSubscription<RealtimeProductState>? _productSub;
   ProviderSubscription<AsyncValue<ConnectivityStatus>>? _connectivitySub;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -164,6 +167,7 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context); // Keep page alive
     final authState = ref.watch(authProvider);
     final user = authState.user;
 
@@ -321,6 +325,11 @@ class _HomePageState extends ConsumerState<HomePage>
     bool isDataStale,
   ) {
     final stats = _stats!;
+    final access = ref.watch(currentAccessProvider);
+    // Sales figures for people who sell or read sales reports; the others (e.g. warehouse staff)
+    // get the stock at their locations instead.
+    final showSales = access.canSell || access.can('reports.view_location');
+    final stock = stats.stock;
 
     return PullToRefresh(
       onRefresh: () => _loadDashboard(forceRefresh: true),
@@ -428,6 +437,31 @@ class _HomePageState extends ConsumerState<HomePage>
                       screenType == ScreenType.tablet ? 160 : 140,
                 ),
                 children: [
+                  if (!showSales && stock != null) ...[
+                    StatCard(
+                      icon: Icons.inventory_2_outlined,
+                      label: 'Unit di Stok',
+                      value: stock.unitsOnHand.toString(),
+                      isHighlighted: true,
+                    ),
+                    StatCard(
+                      icon: Icons.local_shipping_outlined,
+                      label: 'Transfer Masuk',
+                      value: stock.incomingTransfers.toString(),
+                    ),
+                    StatCard(
+                      icon: Icons.trending_down,
+                      label: 'Stok Menipis',
+                      value: stock.lowStockCount.toString(),
+                      isPositive: stock.lowStockCount == 0,
+                    ),
+                    StatCard(
+                      icon: Icons.remove_shopping_cart_outlined,
+                      label: 'Stok Habis',
+                      value: stock.outOfStockCount.toString(),
+                      isPositive: stock.outOfStockCount == 0,
+                    ),
+                  ] else ...[
                   StatCard(
                     icon: Icons.attach_money,
                     label: 'Pendapatan Hari Ini',
@@ -452,6 +486,7 @@ class _HomePageState extends ConsumerState<HomePage>
                         .toString(),
                     isPositive: stats.lowStockCount + stats.outOfStockCount == 0,
                   ),
+                  ],
                 ],
               ),
             ),
@@ -491,26 +526,32 @@ class _HomePageState extends ConsumerState<HomePage>
                           screenType == ScreenType.tablet ? 150 : 130,
                     ),
                     children: [
-                      QuickActionCard(
-                        icon: Icons.shopping_cart_outlined,
-                        label: 'Transaksi Baru',
-                        onTap: () => context.go(AppRouter.cashier),
-                      ),
-                      QuickActionCard(
-                        icon: Icons.local_offer_outlined,
-                        label: 'Pasang Kupon',
-                        onTap: () => context.go(AppRouter.cashier),
-                      ),
-                      QuickActionCard(
-                        icon: Icons.inventory_2_outlined,
-                        label: 'Cek Stok',
-                        onTap: () => context.go(AppRouter.inventory),
-                      ),
-                      QuickActionCard(
-                        icon: Icons.bluetooth,
-                        label: 'Kontrol Perangkat',
-                        onTap: () => context.go(AppRouter.cashier),
-                      ),
+                      // Selling shortcuts only for people who may sell (the Cashier tab is hidden
+                      // for the others, e.g. warehouse staff and accountants).
+                      if (access.canSell) ...[
+                        QuickActionCard(
+                          icon: Icons.shopping_cart_outlined,
+                          label: 'Transaksi Baru',
+                          onTap: () => context.go(AppRouter.cashier),
+                        ),
+                        QuickActionCard(
+                          icon: Icons.local_offer_outlined,
+                          label: 'Pasang Kupon',
+                          onTap: () => context.go(AppRouter.cashier),
+                        ),
+                      ],
+                      if (access.canSeeInventory)
+                        QuickActionCard(
+                          icon: Icons.inventory_2_outlined,
+                          label: 'Cek Stok',
+                          onTap: () => context.go(AppRouter.inventory),
+                        ),
+                      if (access.canSell)
+                        QuickActionCard(
+                          icon: Icons.bluetooth,
+                          label: 'Kontrol Perangkat',
+                          onTap: () => context.go(AppRouter.cashier),
+                        ),
                       if (canAddStock)
                         QuickActionCard(
                           icon: Icons.add,
@@ -536,6 +577,8 @@ class _HomePageState extends ConsumerState<HomePage>
             ),
           ),
 
+          // Recent sales only for people who see sales.
+          if (showSales) ...[
           const SizedBox(height: 32),
 
           // Recent Transactions
@@ -623,6 +666,7 @@ class _HomePageState extends ConsumerState<HomePage>
               ),
             ),
           ),
+          ],
 
           const SizedBox(height: 100),
         ],

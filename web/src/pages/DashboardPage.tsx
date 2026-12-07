@@ -31,17 +31,36 @@ interface DashboardData {
 export function DashboardPage() {
   const { user, access } = useAuth();
   const navigate = useNavigate();
-  // The dashboard covers locations where the user sells or reads reports; owners see everything.
-  const choice = useLocationChoice(access.can('reports.view_location') ? 'reports.view_location' : 'sales.create', { allowAll: true });
+  // The dashboard covers locations where the user sells or reads reports (same scope as the API);
+  // owners see everything.
+  const choice = useLocationChoice(['reports.view_location', 'sales.create'], { allowAll: true });
+  const hasSales = access.can('reports.view_all') || access.can('reports.view_location') || access.can('sales.create');
   const dashboard = useQuery({
     queryKey: ['dashboard', choice.locationId],
     queryFn: () => api<DashboardData>('/dashboard', { query: { location_id: choice.locationId } }),
+    enabled: hasSales,
   });
   const s = dashboard.data?.stats;
 
+  // People who neither sell nor read reports (e.g. warehouse staff) have no sales to summarise.
+  if (!hasSales) {
+    return (
+      <>
+        <PageHeader title={`Halo, ${user?.name ?? ''}`} />
+        <Card>
+          <p className="text-sm text-stone-500">Pilih menu di samping untuk mulai bekerja, misalnya stok, transfer, atau pembelian.</p>
+        </Card>
+      </>
+    );
+  }
+
   return (
     <>
-      <PageHeader title={`Halo, ${user?.name ?? ''}`} description="Ringkasan penjualan dan stok." actions={<LocationSelect choice={choice} />} />
+      <PageHeader
+        title={`Halo, ${user?.name ?? ''}`}
+        description="Ringkasan penjualan dan stok."
+        actions={choice.options.length > 0 || choice.allowAll ? <LocationSelect choice={choice} /> : undefined}
+      />
       <QueryState query={dashboard}>
         {s && (
           <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">

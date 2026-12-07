@@ -162,7 +162,7 @@ function Sidebar({ access, onNavigate }: { access: Access; onNavigate?: () => vo
               <NavLink
                 key={item.to}
                 to={item.to}
-                end={item.to === '/'}
+                end
                 onClick={onNavigate}
                 className={({ isActive }) =>
                   cx(

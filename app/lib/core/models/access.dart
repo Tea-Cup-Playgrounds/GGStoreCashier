@@ -89,6 +89,12 @@ class UserAccess {
         (locationId == null || a.locationId == null || a.locationId == locationId));
   }
 
+  /// May the user sell somewhere? Gates the Cashier tab and the home shortcuts that open it.
+  bool get canSell => can('sales.create');
+
+  /// May the user see products or stock somewhere? Gates the Inventory tab and "Cek Stok".
+  bool get canSeeInventory => can('stock.view') || can('catalog.view');
+
   /// Location ids where the user holds [permission], or null for "every location".
   Set<int>? locationsFor(String permission) {
     if (isOwner) return null;
