@@ -21,7 +21,8 @@ interface AuthValue {
   user: SessionUser | null;
   access: Access;
   loading: boolean;
-  login: (username: string, password: string) => Promise<void>;
+  /** rememberMe: stay signed in for 30 days instead of 24 hours. */
+  login: (username: string, password: string, rememberMe?: boolean) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -64,8 +65,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: data?.user ?? null,
       access: data ? new Access(data.access) : NO_ACCESS,
       loading: me.isPending,
-      login: async (username, password) => {
-        const res = await api<Me>('/auth/login', { method: 'POST', body: { username, password } });
+      login: async (username, password, rememberMe = false) => {
+        const res = await api<Me>('/auth/login', { method: 'POST', body: { username, password, rememberMe } });
         signedOutOnPurpose = false;
         resetSession(qc, { user: res.user, access: res.access });
       },

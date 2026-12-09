@@ -2,7 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const { authenticateToken, requirePermission } = require('../middleware/auth');
 const { PERMISSIONS, OWNER_ROLE_CODE, isValidPermission } = require('../auth/permissions');
-const { loadAssignments, inScope, normalizeAssignments, replaceAssignments } = require('../services/access');
+const { loadAssignments, inScope, normalizeAssignments, replaceAssignments, visibleAssignments } = require('../services/access');
 const { AppError, withTransaction } = require('../utils/transaction');
 const { logAudit } = require('../services/audit');
 
@@ -218,7 +218,7 @@ router.get('/users/:id/assignments', requirePermission('users.manage'), async (r
             return res.status(403).json({ error: 'Pengguna ini tidak berada di lokasi Anda' });
         }
 
-        res.json({ assignments });
+        res.json({ assignments: visibleAssignments(req.access, assignments) });
     } catch (error) {
         console.error('Get assignments error:', error);
         res.status(500).json({ error: 'Gagal mengambil penugasan pengguna' });
@@ -251,7 +251,7 @@ router.put('/users/:id/assignments', requirePermission('users.manage'), async (r
             before: before.map(({ locationId, roleId }) => ({ locationId, roleId })),
             after: after.map(({ locationId, roleId }) => ({ locationId, roleId })),
         });
-        return after;
+        return visibleAssignments(req.access, after);
     });
     if (result) res.json({ message: 'Penugasan pengguna berhasil diperbarui', assignments: result });
 });

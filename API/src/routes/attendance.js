@@ -151,8 +151,25 @@ router.post('/devices', async (req, res) => {
         if (taken.some((d) => d.kind === 'kiosk')) throw new AppError('Perangkat ini terdaftar sebagai kios absensi toko', 409);
         const other = taken.find((d) => d.user_id !== req.user.id);
         if (other) throw new AppError('Perangkat ini sudah dipakai akun lain untuk absensi. Satu HP hanya untuk satu karyawan.', 409);
+        // Owners have nobody above them to approve their phone: it is approved by themselves at once
+        // (recorded in the audit log), replacing their previous phone like an approval does.
+        const selfApprove = req.access.isOwner;
+        const approveOwn = async (deviceId) => {
+            await conn.execute(
+                "UPDATE attendance_devices SET status = 'revoked', revoked_by = ?, revoked_at = NOW(3), revoke_reason = 'Diganti perangkat baru' WHERE kind = 'personal' AND user_id = ? AND status = 'active' AND id <> ?",
+                [req.user.id, req.user.id, deviceId]
+            );
+            await conn.execute("UPDATE attendance_devices SET status = 'active', approved_by = ?, approved_at = NOW(3) WHERE id = ?", [req.user.id, deviceId]);
+            await logAudit(conn, req, { action: 'approve_device', entity: 'attendance_device', entityId: deviceId, after: { user_id: req.user.id, self_approved: true } });
+        };
         const own = taken.find((d) => d.user_id === req.user.id);
-        if (own) return { device: own, created: false };
+        if (own) {
+            if (selfApprove && own.status === 'pending') {
+                await approveOwn(own.id);
+                return { device: await loadDevice(conn, own.id), created: false, approved: true };
+            }
+            return { device: own, created: false };
+        }
 
         // A new request replaces an older one still waiting.
         await conn.execute(
@@ -165,9 +182,14 @@ router.post('/devices', async (req, res) => {
             [id, req.user.id, uid, String(req.body.label || '').trim().slice(0, 100) || null, String(req.body.platform || '').slice(0, 20) || null]
         );
         await logAudit(conn, req, { action: 'register_device', entity: 'attendance_device', entityId: id, after: { device_uid: uid } });
-        return { device: await loadDevice(conn, id), created: true };
+        if (selfApprove) await approveOwn(id);
+        return { device: await loadDevice(conn, id), created: true, approved: selfApprove };
     });
-    if (result) res.status(result.created ? 201 : 200).json({ message: result.created ? 'Perangkat didaftarkan, menunggu persetujuan manajer' : 'Perangkat sudah terdaftar', device: result.device });
+    if (!result) return;
+    const message = result.approved
+        ? 'Perangkat didaftarkan dan langsung aktif'
+        : result.created ? 'Perangkat didaftarkan, menunggu persetujuan manajer' : 'Perangkat sudah terdaftar';
+    res.status(result.created ? 201 : 200).json({ message, device: result.device });
 });
 
 // Body: { password, pin } — the employee sets their 6-digit kiosk PIN (current password required).
@@ -642,9 +664,10 @@ router.get('/devices', requirePermission('attendance.manage'), handle('Gagal men
 const loadDeviceToManage = async (conn, req) => {
     const [[device]] = await conn.execute('SELECT * FROM attendance_devices WHERE id = ? FOR UPDATE', [req.params.id]);
     if (!device) throw new AppError('Perangkat tidak ditemukan', 404);
+    // Owners manage their own phone too: nobody is above them to do it.
     const allowed = device.kind === 'kiosk'
         ? req.access.can('attendance.manage', device.location_id)
-        : await att.canManageUser(conn, req.access, req.user.id, device.user_id);
+        : (req.access.isOwner && device.user_id === req.user.id) || await att.canManageUser(conn, req.access, req.user.id, device.user_id);
     if (!allowed) throw new AppError(device.user_id === req.user.id ? 'Perangkat Anda sendiri disetujui oleh atasan Anda' : 'Akses tidak diizinkan', 403);
     return device;
 };
@@ -677,6 +700,23 @@ router.post('/devices/:id/revoke', async (req, res) => {
         return loadDevice(conn, device.id);
     });
     if (result) res.json({ message: 'Perangkat dicabut', device: result });
+});
+
+// Removes a phone or kiosk record completely (owners only), e.g. to start over with a phone: the
+// phone then shows as not registered. Its past clock-ins stay, without the link to the device;
+// the removal itself is kept in the audit log. Revoking (above) is the normal way and keeps history.
+router.delete('/devices/:id', async (req, res) => {
+    if (!req.access.isOwner) return res.status(403).json({ error: 'Hanya pemilik yang dapat menghapus perangkat; gunakan Cabut' });
+    const result = await withTransaction(res, 'Gagal menghapus perangkat', async (conn) => {
+        const device = await loadDeviceToManage(conn, req);
+        await conn.execute('DELETE FROM attendance_devices WHERE id = ?', [device.id]);
+        await logAudit(conn, req, {
+            action: 'delete_device', entity: 'attendance_device', entityId: device.id, locationId: device.location_id,
+            before: { kind: device.kind, user_id: device.user_id, device_uid: device.device_uid, label: device.label, status: device.status },
+        });
+        return true;
+    });
+    if (result) res.json({ message: 'Perangkat dihapus' });
 });
 
 // Clears an employee's kiosk PIN so they set a new one.

@@ -31,6 +31,8 @@ export interface ManagedUser {
   created_at: string;
   updated_at: string;
   assignments: UserAssignment[];
+  /** Also works at a location the viewer doesn't manage: only the owner changes the account itself. */
+  works_elsewhere?: boolean;
 }
 
 export interface Role {

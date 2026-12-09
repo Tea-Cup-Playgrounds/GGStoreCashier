@@ -170,7 +170,12 @@ class _UserManagementPageState extends ConsumerState<UserManagementPage> {
   }
 
   Widget _buildRoleFilter() {
-    final roles = ref.watch(assignableRolesProvider).valueOrNull ?? const [];
+    // Only roles the user can give at one of their locations (owners: every role).
+    final access = ref.watch(currentAccessProvider);
+    final locations = ref.watch(assignableLocationsProvider).valueOrNull ?? const [];
+    final roles = (ref.watch(assignableRolesProvider).valueOrNull ?? const <AssignableRole>[])
+        .where((r) => access.isOwner || locations.any((l) => r.grantableBy(access, l.id)))
+        .toList();
     return _filterBox<int>(
       value: roles.any((r) => r.id == _roleFilter) ? _roleFilter : null,
       items: [

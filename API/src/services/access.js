@@ -132,6 +132,20 @@ const assertCanManageUser = (access, assignments) => {
     }
 };
 
+// Assignments the acting user may see: everything for owners; for others only those at locations
+// where they hold users.manage (a branch manager doesn't see a person's role at another branch).
+const visibleAssignments = (access, assignments) => {
+    const scope = access.locationsFor('users.manage');
+    return scope === null ? assignments : assignments.filter((a) => inScope(scope, a.locationId));
+};
+
+// True when the user also works somewhere the acting user doesn't manage (another branch, or every
+// location). Their account itself (name, username, password, active) then belongs to the owner.
+const worksOutsideScope = (access, assignments) => {
+    const scope = access.locationsFor('users.manage');
+    return scope !== null && assignments.some((a) => !inScope(scope, a.locationId));
+};
+
 // Checks requested assignments ([{ location_id: number|null, role_id }]) against what the acting
 // user may grant and returns them as [{ locationId, roleId }]. location_id null = every location.
 const normalizeAssignments = async (db, access, requested) => {
@@ -209,6 +223,8 @@ module.exports = {
     loadAccess,
     loadAssignments,
     inScope,
+    visibleAssignments,
+    worksOutsideScope,
     assertCanManageUser,
     normalizeAssignments,
     replaceAssignments,

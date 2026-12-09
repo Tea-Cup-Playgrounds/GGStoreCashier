@@ -2,7 +2,17 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { errorMessage } from '../api/client';
-import { Button, Field, Input } from '../components/ui';
+import { Button, Checkbox, Field, Input } from '../components/ui';
+
+// The last "Ingat saya" choice, so the box starts the way the user left it.
+const REMEMBER_KEY = 'gg.rememberMe';
+const readRemember = () => {
+  try {
+    return localStorage.getItem(REMEMBER_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -13,6 +23,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [rememberMe, setRememberMe] = useState(readRemember);
 
   if (user) return <Navigate to={from} replace />;
 
@@ -21,7 +32,12 @@ export function LoginPage() {
     setBusy(true);
     setError(null);
     try {
-      await login(username.trim(), password);
+      await login(username.trim(), password, rememberMe);
+      try {
+        localStorage.setItem(REMEMBER_KEY, rememberMe ? '1' : '0');
+      } catch {
+        // Storage unavailable (private mode): the choice just isn't remembered.
+      }
       navigate(from, { replace: true });
     } catch (err) {
       setError(errorMessage(err));
@@ -49,6 +65,7 @@ export function LoginPage() {
           <Field label="Password">
             <Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </Field>
+          <Checkbox label="Ingat saya selama 30 hari" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
           {error && (
             <p role="alert" className="rounded-md border-2 border-red-600 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
               {error}

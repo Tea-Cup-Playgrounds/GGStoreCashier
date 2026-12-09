@@ -4,6 +4,7 @@ import '../../../../core/models/access.dart';
 import '../../../../core/models/catalog.dart';
 import '../../../../core/provider/access_provider.dart';
 import '../../../../core/provider/auth_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/custom_button.dart';
 import '../../../../shared/widgets/text_input.dart';
 import '../../../../shared/widgets/password_strength_indicator.dart';
@@ -45,6 +46,8 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
   bool _isLoading = false;
 
   bool get _isEditing => widget.user != null;
+  // Also works at a branch the acting user doesn't manage: the account itself is the owner's to change.
+  bool get _accountLocked => widget.user?['works_elsewhere'] == true;
 
   @override
   void initState() {
@@ -94,8 +97,9 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
     setState(() => _isLoading = true);
     try {
       final userData = <String, dynamic>{
-        'name': _nameController.text.trim(),
-        'username': _usernameController.text.trim(),
+        // A shared account (also works at another branch) is changed by the owner only.
+        if (!_accountLocked) 'name': _nameController.text.trim(),
+        if (!_accountLocked) 'username': _usernameController.text.trim(),
         // You can't change your own assignments.
         if (!_isSelf)
           'assignments': [
@@ -103,7 +107,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
               {'location_id': r.locationId == _allLocations ? null : r.locationId, 'role_id': r.roleId},
           ],
       };
-      if (_passwordController.text.isNotEmpty || !_isEditing) {
+      if (!_accountLocked && (_passwordController.text.isNotEmpty || !_isEditing)) {
         userData['password'] = _passwordController.text;
       }
 
@@ -202,8 +206,18 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (_accountLocked)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Text(
+                            'Pengguna ini juga bertugas di lokasi lain. Nama, username, password, dan status akunnya hanya dapat diubah '
+                            'oleh owner; Anda tetap dapat mengubah atau menghapus penugasannya di lokasi Anda.',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.warning),
+                          ),
+                        ),
                       TextInput(
                         controller: _nameController,
+                        readOnly: _accountLocked,
                         label: 'Nama Lengkap',
                         hintText: 'Masukkan nama lengkap',
                         validator: _validateName,
@@ -212,6 +226,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                       const SizedBox(height: 20),
                       TextInput(
                         controller: _usernameController,
+                        readOnly: _accountLocked,
                         label: 'Username',
                         hintText: 'Masukkan username',
                         validator: _validateUsername,
@@ -233,6 +248,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                         ),
                       const SizedBox(height: 20),
 
+                      if (!_accountLocked) ...[
                       TextInput(
                         controller: _passwordController,
                         label: _isEditing ? 'Password Baru (kosongkan untuk tetap sama)' : 'Password',
@@ -271,6 +287,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                           ),
                         ),
                       ),
+                      ],
                     ],
                   ),
                 ),
@@ -354,7 +371,7 @@ class _AssignmentsEditor extends ConsumerWidget {
               children: [
                 Expanded(child: _locationField(context, access, locations, row)),
                 const SizedBox(width: 8),
-                Expanded(child: _roleField(context, offeredRoles, row)),
+                Expanded(child: _roleField(context, access, offeredRoles, row)),
                 IconButton(
                   tooltip: 'Hapus penugasan',
                   icon: Icon(Icons.remove_circle_outline, color: cs.error),
@@ -412,10 +429,13 @@ class _AssignmentsEditor extends ConsumerWidget {
     );
   }
 
-  Widget _roleField(BuildContext context, List<AssignableRole> roles, _AssignmentRow row) {
-    // The owner role applies everywhere, so it is only offered on an "every location" row.
+  Widget _roleField(BuildContext context, UserAccess access, List<AssignableRole> roles, _AssignmentRow row) {
+    // The owner role applies everywhere, so it is only offered on an "every location" row. Others
+    // only get roles they may give at the chosen location (same rank as them or below).
     final everywhere = row.locationId == allLocationsValue;
-    final offered = everywhere ? roles : roles.where((r) => !r.isOwner).toList();
+    final offered = everywhere
+        ? roles
+        : roles.where((r) => !r.isOwner && (row.locationId == null || r.grantableBy(access, row.locationId))).toList();
     final value = offered.any((r) => r.id == row.roleId) ? row.roleId : null;
     return DropdownButtonFormField<int>(
       // Rebuilt when the location changes, since that changes which roles are offered.

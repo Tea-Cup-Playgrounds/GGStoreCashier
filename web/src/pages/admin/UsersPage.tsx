@@ -28,6 +28,11 @@ export const useRoles = () =>
 
 const ALL = 'all'; // select value for "every location" (location_id null)
 
+// Roles the user may hand out at a location: owners any; others only roles whose every permission
+// they hold there themselves (a branch manager: Branch Manager, Cashier or a more limited role).
+const grantable = (access: ReturnType<typeof useAuth>['access'], role: Role, locationId: number | null) =>
+  access.isOwner || (role.code !== 'owner' && locationId !== null && role.permissions.every((p) => access.can(p, locationId)));
+
 interface Row {
   location: string; // location id or ALL
   roleId: string;
@@ -43,6 +48,11 @@ export function UsersPage() {
   const [editing, setEditing] = useState<ManagedUser | 'new' | null>(null);
   const locations = useLocations();
   const roles = useRoles();
+  const { access } = useAuth();
+  const scope = access.locationsFor('users.manage');
+  // Filters offer only what the user manages: their locations, and roles they can hand out there.
+  const filterLocations = (locations.data ?? []).filter((l) => scope === null || scope.includes(l.id));
+  const filterRoles = (roles.data ?? []).filter((r) => access.isOwner || filterLocations.some((l) => grantable(access, r, l.id)));
 
   const users = useQuery({
     queryKey: ['users', { search, locationId, roleId, inactive, page }],
@@ -71,13 +81,13 @@ export function UsersPage() {
         <Field label="Lokasi" className="w-48">
           <Select value={locationId} onChange={(e) => { setLocationId(e.target.value); setPage(1); }}>
             <option value="">Semua</option>
-            {locations.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            {filterLocations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </Select>
         </Field>
         <Field label="Role" className="w-48">
           <Select value={roleId} onChange={(e) => { setRoleId(e.target.value); setPage(1); }}>
             <option value="">Semua</option>
-            {roles.data?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+            {filterRoles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </Select>
         </Field>
         <div className="pb-2.5">
@@ -149,6 +159,9 @@ function UserDialog({
   const { user: me, access } = useAuth();
   const toast = useToast();
   const isSelf = user?.id === me?.id;
+  // Someone who also works at a branch you don't manage: their account is shared, so only the owner
+  // changes name, username, password and status; you can still change their role at your branch.
+  const accountLocked = !!user?.works_elsewhere;
   const scope = access.locationsFor('users.manage');
   const mine = (locationId: number | null) => (scope === null ? access.isOwner || locationId !== null : locationId !== null && scope.includes(locationId));
 
@@ -166,13 +179,13 @@ function UserDialog({
 
   const save = useMutation({
     mutationFn: () => {
-      const body: Record<string, unknown> = { name: name.trim(), username: username.trim() };
-      if (password) body.password = password;
+      const body: Record<string, unknown> = accountLocked ? {} : { name: name.trim(), username: username.trim() };
+      if (password && !accountLocked) body.password = password;
       if (!isSelf) {
         body.assignments = rows.map((r) => ({ location_id: r.location === ALL ? null : Number(r.location), role_id: Number(r.roleId) }));
       }
       if (user) {
-        if (!isSelf && active !== user.is_active) body.is_active = active;
+        if (!isSelf && !accountLocked && active !== user.is_active) body.is_active = active;
         return api(`/users/${user.id}`, { method: 'PUT', body });
       }
       return api('/users', { method: 'POST', body });
@@ -218,15 +231,28 @@ function UserDialog({
         </>
       }
     >
+      {accountLocked && (
+        <p className="mb-4 rounded-md border-2 border-amber-500 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          Pengguna ini juga bertugas di lokasi lain. Nama, username, password, dan status akunnya hanya dapat diubah oleh owner; Anda tetap dapat
+          mengubah atau menghapus penugasannya di lokasi Anda.
+        </p>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Nama lengkap">
-          <Input value={name} onChange={(e) => setName(e.target.value)} />
+          <Input value={name} disabled={accountLocked} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Field label="Username">
-          <Input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" />
+          <Input value={username} disabled={accountLocked} onChange={(e) => setUsername(e.target.value)} autoComplete="off" />
         </Field>
         <Field label={user ? 'Password baru' : 'Password'} hint="Min. 8 karakter, campuran huruf besar, kecil, angka, simbol" className="sm:col-span-2">
-          <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder={user ? 'Kosongkan jika tidak diubah' : ''} />
+          <Input
+            type="password"
+            value={password}
+            disabled={accountLocked}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
+            placeholder={user ? 'Kosongkan jika tidak diubah' : ''}
+          />
         </Field>
       </div>
 
@@ -239,7 +265,10 @@ function UserDialog({
             {rows.map((row, i) => {
               const everywhere = row.location === ALL;
               // The owner role applies everywhere, so it is only offered on an "every location" row (owners only).
-              const roleOptions = everywhere ? roles : roles.filter((r) => r.code !== 'owner');
+              // Others: only roles they may hand out at the chosen location (same rank or below).
+              const roleOptions = everywhere
+                ? roles
+                : roles.filter((r) => r.code !== 'owner' && (!row.location || grantable(access, r, Number(row.location))));
               return (
                 <div key={i} className="flex gap-2">
                   <Select value={row.location} onChange={(e) => setRow(i, { location: e.target.value, roleId: '' })}>
@@ -271,7 +300,7 @@ function UserDialog({
 
       {user && !isSelf && (
         <div className="mt-5">
-          <Checkbox label="Akun aktif (bisa login)" checked={active} onChange={(e) => setActive(e.target.checked)} />
+          <Checkbox label="Akun aktif (bisa login)" checked={active} disabled={accountLocked} onChange={(e) => setActive(e.target.checked)} />
         </div>
       )}
     </Modal>

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/models/access.dart';
 import '../../../../core/models/catalog.dart';
 import '../../../../core/services/api_client.dart';
 import '../../../../core/services/auth_service.dart';
@@ -18,10 +19,17 @@ class AssignableRole {
   final int id;
   final String code;
   final String name;
+  final List<String> permissions;
 
-  const AssignableRole({required this.id, required this.code, required this.name});
+  const AssignableRole({required this.id, required this.code, required this.name, this.permissions = const []});
 
   bool get isOwner => code == 'owner';
+
+  /// May [access] give this role at [locationId]? Owners any role; others only roles whose every
+  /// permission they hold there themselves (a branch manager: Branch Manager, Cashier or a more
+  /// limited role), never the owner role or every location (null). The API checks the same.
+  bool grantableBy(UserAccess access, int? locationId) =>
+      access.isOwner || (!isOwner && locationId != null && permissions.every((p) => access.can(p, locationId)));
 }
 
 /// Roles that can be assigned (the API still checks the acting user may grant each one).
@@ -30,7 +38,12 @@ final assignableRolesProvider = FutureProvider<List<AssignableRole>>((ref) async
   return ApiClient.list(
     body,
     'roles',
-    (r) => AssignableRole(id: r['id'] as int, code: r['code']?.toString() ?? '', name: r['name']?.toString() ?? ''),
+    (r) => AssignableRole(
+      id: r['id'] as int,
+      code: r['code']?.toString() ?? '',
+      name: r['name']?.toString() ?? '',
+      permissions: ((r['permissions'] as List?) ?? const []).map((p) => p.toString()).toList(),
+    ),
   );
 });
 

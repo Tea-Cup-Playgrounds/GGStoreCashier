@@ -3,7 +3,7 @@ const bcrypt = require('bcrypt');
 const pool = require('../db');
 const { authenticateToken, requirePermission } = require('../middleware/auth');
 const { OWNER_ROLE_CODE } = require('../auth/permissions');
-const { loadAssignments, assertCanManageUser, normalizeAssignments, replaceAssignments } = require('../services/access');
+const { loadAssignments, assertCanManageUser, normalizeAssignments, replaceAssignments, visibleAssignments, worksOutsideScope } = require('../services/access');
 const { logAudit } = require('../services/audit');
 const { AppError, withTransaction } = require('../utils/transaction');
 
@@ -110,10 +110,13 @@ const sendError = (res, error, fallback) => {
 
 const USER_COLUMNS = 'u.id, u.name, u.username, u.is_active, u.last_active_at, u.created_at, u.updated_at';
 
-const toUser = (row, assignments) => ({
+// Non-owners only see the user's assignments at locations they manage (see visibleAssignments).
+const toUser = (row, assignments, access) => ({
     ...row,
     is_active: !!row.is_active,
-    assignments: assignments.map((a) => ({
+    // Shown so the screens can tell the account itself is managed by the owner.
+    ...(access && worksOutsideScope(access, assignments) ? { works_elsewhere: true } : {}),
+    assignments: (access ? visibleAssignments(access, assignments) : assignments).map((a) => ({
         location_id: a.locationId,
         location_code: a.locationCode,
         location_name: a.locationName,
@@ -225,7 +228,7 @@ router.get('/', requirePermission('users.manage'), async (req, res) => {
         const assignments = await assignmentsByUser(pool, rows.map((r) => r.id));
 
         res.json({
-            users: rows.map((r) => toUser(r, assignments.get(r.id))),
+            users: rows.map((r) => toUser(r, assignments.get(r.id), req.access)),
             pagination: { page: pageNum, limit: limitNum, total, totalPages: Math.ceil(total / limitNum) },
         });
     } catch (error) {
@@ -236,7 +239,7 @@ router.get('/', requirePermission('users.manage'), async (req, res) => {
 router.get('/:id', requirePermission('users.manage'), async (req, res) => {
     try {
         const { user, assignments } = await loadManagedUser(pool, req.access, parseInt(req.params.id, 10));
-        res.json({ user: toUser(user, assignments) });
+        res.json({ user: toUser(user, assignments, req.access) });
     } catch (error) {
         sendError(res, error, 'Gagal mengambil data pengguna');
     }
@@ -277,7 +280,7 @@ router.post('/', requirePermission('users.manage'), async (req, res) => {
             action: 'create', entity: 'user', entityId: insert.insertId,
             after: { name: user.name, username: user.username, assignments: normalized },
         });
-        return toUser(user, assignments);
+        return toUser(user, assignments, req.access);
     });
     if (result) res.status(201).json({ message: 'Pengguna berhasil dibuat', userId: result.id, user: result });
 });
@@ -321,6 +324,11 @@ router.put('/:id', requirePermission('users.manage'), async (req, res) => {
 
     const result = await withTransaction(res, 'Gagal memperbarui pengguna', async (conn) => {
         const before = await loadManagedUser(conn, req.access, userId, { lock: true });
+        // Someone who also works at another branch: their account is shared, so only the owner
+        // changes it. A branch manager can still change or remove their role at their own branch.
+        if (updates.length > 0 && worksOutsideScope(req.access, before.assignments)) {
+            throw new AppError('Pengguna ini juga bekerja di lokasi lain; nama, username, password, dan status akunnya hanya dapat diubah oleh owner', 403);
+        }
 
         if (username !== undefined) await assertUsernameFree(conn, params[updates.indexOf('username = ?')], userId);
         if (updates.length > 0) {
@@ -341,7 +349,7 @@ router.put('/:id', requirePermission('users.manage'), async (req, res) => {
             before: summary(before),
             after: { ...summary(after), ...(updates.some((u) => u.startsWith('password')) ? { password_changed: true } : {}) },
         });
-        return toUser(after.user, after.assignments);
+        return toUser(after.user, after.assignments, req.access);
     });
     if (result) res.json({ message: 'Pengguna berhasil diperbarui', user: result });
 });

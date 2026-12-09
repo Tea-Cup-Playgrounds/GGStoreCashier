@@ -652,6 +652,20 @@ class _AttendanceDevicesPageState extends ConsumerState<AttendanceDevicesPage> {
     await _act(() => AttendanceService.revokeDevice(d.id, reason), 'Perangkat dicabut');
   }
 
+  // Owners only: removes the record, so the phone shows as not registered and can start over.
+  Future<void> _delete(AttendanceDevice d) async {
+    final whose = d.kind == 'kiosk' ? 'kios ${d.locationCode ?? ''}' : 'HP ${d.isSelf ? 'Anda' : d.userName ?? ''}';
+    final ok = await confirmAction(
+      context,
+      title: 'Hapus $whose?',
+      message: 'Perangkat dihapus dari daftar dan harus didaftarkan ulang dari awal. '
+          'Riwayat absen tetap tersimpan. Untuk sekadar menghentikan pemakaian, gunakan Cabut.',
+      confirm: 'Hapus',
+    );
+    if (!ok) return;
+    await _act(() => AttendanceService.deleteDevice(d.id), 'Perangkat dihapus');
+  }
+
   Future<void> _act(Future<void> Function() action, String message) async {
     setState(() => _busy = true);
     try {
@@ -670,6 +684,13 @@ class _AttendanceDevicesPageState extends ConsumerState<AttendanceDevicesPage> {
     final pending = _devices.where((d) => d.isPending).toList();
     final active = _devices.where((d) => d.isActive).toList();
     final revoked = _devices.where((d) => d.status == 'revoked').take(30).toList();
+    // Owners have nobody above them: they manage their own phone and may remove records.
+    final isOwner = ref.watch(currentAccessProvider).isOwner;
+    Widget deleteButton(AttendanceDevice d) => TextButton(
+          style: TextButton.styleFrom(foregroundColor: AppTheme.destructive),
+          onPressed: _busy ? null : () => _delete(d),
+          child: const Text('Hapus'),
+        );
     return _page(
       context,
       title: 'Perangkat absensi',
@@ -684,7 +705,8 @@ class _AttendanceDevicesPageState extends ConsumerState<AttendanceDevicesPage> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
               Text(
-                'Satu karyawan hanya boleh punya satu HP aktif. Menyetujui HP baru mencabut HP lamanya. Anda tidak bisa menyetujui HP Anda sendiri.',
+                'Satu karyawan hanya boleh punya satu HP aktif. Menyetujui HP baru mencabut HP lamanya. '
+                '${isOwner ? 'Cabut menghentikan pemakaian dan menyimpan riwayatnya; Hapus membuang perangkat sepenuhnya agar didaftarkan dari awal.' : 'Anda tidak bisa menyetujui HP Anda sendiri.'}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               MenuGroupLabel('Menunggu persetujuan (${pending.length})'),
@@ -693,30 +715,32 @@ class _AttendanceDevicesPageState extends ConsumerState<AttendanceDevicesPage> {
                 _DeviceCard(
                   device: d,
                   actions: [
-                    if (!d.isSelf) OutlinedButton(onPressed: _busy ? null : () => _revoke(d), child: const Text('Tolak')),
-                    if (!d.isSelf)
+                    if (!d.isSelf || isOwner) OutlinedButton(onPressed: _busy ? null : () => _revoke(d), child: const Text('Tolak')),
+                    if (!d.isSelf || isOwner)
                       FilledButton(
                         style: FilledButton.styleFrom(backgroundColor: AppTheme.success),
                         onPressed: _busy ? null : () => _approve(d),
                         child: const Text('Setujui'),
                       ),
-                    if (d.isSelf) const Text('HP Anda: disetujui atasan Anda'),
+                    if (d.isSelf && !isOwner) const Text('HP Anda: disetujui atasan Anda'),
+                    if (isOwner) deleteButton(d),
                   ],
                 ),
               MenuGroupLabel('Aktif (${active.length})'),
               if (active.isEmpty) const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Tidak ada')),
               for (final d in active)
                 _DeviceCard(device: d, actions: [
-                  if (!d.isSelf || d.kind == 'kiosk')
+                  if (!d.isSelf || d.kind == 'kiosk' || isOwner)
                     TextButton(
                       style: TextButton.styleFrom(foregroundColor: AppTheme.destructive),
                       onPressed: _busy ? null : () => _revoke(d),
                       child: const Text('Cabut'),
                     ),
+                  if (isOwner) deleteButton(d),
                 ]),
               if (revoked.isNotEmpty) ...[
                 const MenuGroupLabel('Dicabut'),
-                for (final d in revoked) _DeviceCard(device: d, actions: const []),
+                for (final d in revoked) _DeviceCard(device: d, actions: [if (isOwner) deleteButton(d)]),
               ],
             ],
           ),

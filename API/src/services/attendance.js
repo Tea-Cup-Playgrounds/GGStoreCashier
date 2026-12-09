@@ -19,6 +19,15 @@ const MAX_SAMPLES = 10;
 const PIN_MAX_FAILS = 5;
 const PIN_LOCK_MINUTES = 15;
 
+// TEMPORARY for testing: the GPS/location checks (area, fake GPS, missing GPS, accuracy, frozen or
+// stale coordinates) can be switched off. Off by default outside production, on in production;
+// ATTENDANCE_LOCATION_CHECK=on|off overrides. With it off, the distance is still recorded on the
+// clock-in, it just never flags or rejects it. QR, selfie and phone-clock checks are unaffected.
+const LOCATION_CHECK = process.env.ATTENDANCE_LOCATION_CHECK
+    ? process.env.ATTENDANCE_LOCATION_CHECK !== 'off'
+    : process.env.NODE_ENV === 'production';
+if (!LOCATION_CHECK) console.warn('⚠️  Attendance location checks are OFF (ATTENDANCE_LOCATION_CHECK / NODE_ENV) — testing only');
+
 // Every check that can be recorded on a clock-in. hard = the clock-in is rejected.
 const FLAGS = {
     mock_location: { label: 'Lokasi palsu (fake GPS) terdeteksi', hard: true, weight: 100 },
@@ -97,9 +106,14 @@ const evaluate = ({ site, mode, samples, qrCode, liveness, deviceTime, now = Dat
     let distance = null;
 
     if (samples.length > 0) {
-        if (samples.some((s) => s.mocked)) flags.add('mock_location');
         best = samples.reduce((a, b) => ((Number.isFinite(b.accuracy) ? b.accuracy : 9999) < (Number.isFinite(a.accuracy) ? a.accuracy : 9999) ? b : a));
         distance = Math.round(distanceMeters(Number(site.latitude), Number(site.longitude), best.lat, best.lng));
+    }
+
+    if (!LOCATION_CHECK) {
+        // Location checks switched off (testing): nothing GPS-based is flagged.
+    } else if (samples.length > 0) {
+        if (samples.some((s) => s.mocked)) flags.add('mock_location');
         const accuracy = Number.isFinite(best.accuracy) ? best.accuracy : 9999;
         // A little of the reported accuracy is forgiven at the edge of the area.
         const inside = distance <= site.radius_m + Math.min(accuracy, 25);
@@ -287,6 +301,7 @@ module.exports = {
     SELFIE_RETENTION_DAYS,
     describeFlags,
     distanceMeters,
+    LOCATION_CHECK,
     parseSamples,
     qrCodeFor,
     verifyQr,

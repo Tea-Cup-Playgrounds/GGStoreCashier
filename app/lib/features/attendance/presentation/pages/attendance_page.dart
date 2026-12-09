@@ -290,6 +290,11 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
               const SizedBox(height: 10),
               OutlinedButton.icon(onPressed: _busy ? null : _register, icon: const Icon(Icons.app_registration_rounded), label: const Text('Daftarkan HP ini')),
             ],
+            // Owners have nobody to approve their phone: registering again approves it (server side).
+            if (device?.isPending == true && ref.watch(currentAccessProvider).isOwner) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(onPressed: _busy ? null : _register, icon: const Icon(Icons.verified_outlined), label: const Text('Aktifkan HP ini')),
+            ],
           ]),
         ),
       MenuTile(

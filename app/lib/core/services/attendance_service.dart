@@ -139,6 +139,8 @@ class AttendanceService {
 
   static Future<void> approveDevice(String id) => ApiClient.request('POST', '/api/attendance/devices/$id/approve');
   static Future<void> revokeDevice(String id, String reason) => ApiClient.request('POST', '/api/attendance/devices/$id/revoke', data: {'reason': reason});
+  /// Owners only: removes the device record so the phone starts over as not registered.
+  static Future<void> deleteDevice(String id) => ApiClient.request('DELETE', '/api/attendance/devices/$id');
 
   static Future<AttendanceEvent> review(String id, {required bool approve, String note = ''}) async => AttendanceEvent.fromJson(Map<String, dynamic>.from(
       (await ApiClient.request('POST', '/api/attendance/events/$id/review', data: {'decision': approve ? 'approve' : 'reject', 'note': note}))['event']

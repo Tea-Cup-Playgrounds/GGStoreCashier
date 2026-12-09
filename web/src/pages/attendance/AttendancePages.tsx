@@ -549,6 +549,8 @@ export function AttendanceDevicesPage() {
   const toast = useToast();
   const [status, setStatus] = useState<'pending' | 'active' | 'revoked' | ''>('');
   const [reason, setReason] = useState('');
+  // Owners have nobody above them: they manage their own phone, and only they may remove a device.
+  const isOwner = useAuth().access.isOwner;
   const devices = useQuery({
     queryKey: ['attendance', 'devices', status],
     queryFn: () => api<{ devices: AttendanceDevice[] }>('/attendance/devices', { query: { status } }).then((r) => r.devices),
@@ -561,7 +563,9 @@ export function AttendanceDevicesPage() {
     <>
       <PageHeader
         title="Perangkat Absensi"
-        description="Satu HP untuk satu karyawan: HP baru baru bisa dipakai absen setelah disetujui, dan menggantikan HP lama. Kios adalah tablet toko yang terdaftar ke satu lokasi."
+        description={`Satu HP untuk satu karyawan: HP baru baru bisa dipakai absen setelah disetujui, dan menggantikan HP lama. Kios adalah tablet toko yang terdaftar ke satu lokasi.${
+          isOwner ? ' Cabut menghentikan pemakaian dan menyimpan riwayatnya; Hapus membuang perangkat sepenuhnya agar didaftarkan dari awal.' : ''
+        }`}
       />
       <Toolbar>
         <Field label="Status" className="w-56">
@@ -604,7 +608,7 @@ export function AttendanceDevicesPage() {
             {
               header: '',
               cell: (d) =>
-                d.is_self ? (
+                d.is_self && !isOwner ? (
                   <span className="text-xs text-stone-500">Disetujui atasan Anda</span>
                 ) : (
                   <span className="flex gap-2">
@@ -637,6 +641,19 @@ export function AttendanceDevicesPage() {
                           await api(`/attendance/devices/${d.id}/revoke`, { method: 'POST', body: { reason: reason.trim() || 'Dicabut manajer' } });
                           setReason('');
                           done('Perangkat dicabut');
+                        }}
+                      />
+                    )}
+                    {isOwner && (
+                      <ConfirmButton
+                        size="sm"
+                        label="Hapus"
+                        confirmLabel="Hapus"
+                        title={`Hapus ${d.kind === 'kiosk' ? `kios ${d.location_code ?? ''}` : `HP ${d.is_self ? 'Anda' : d.user_name ?? ''}`}?`}
+                        message="Perangkat dihapus dari daftar dan harus didaftarkan ulang dari awal. Riwayat absen tetap tersimpan. Untuk sekadar menghentikan pemakaian, gunakan Cabut."
+                        onConfirm={async () => {
+                          await api(`/attendance/devices/${d.id}`, { method: 'DELETE' });
+                          done('Perangkat dihapus');
                         }}
                       />
                     )}
