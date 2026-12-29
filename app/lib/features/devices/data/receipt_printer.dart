@@ -159,9 +159,12 @@ class BluetoothPrinterTransport implements PrinterTransport {
   /// Android 12+ asks for "Nearby devices" before an app may connect.
   static Future<void> ensurePermission() async {
     if (!Platform.isAndroid) return;
-    final status = await Permission.bluetoothConnect.request();
-    if (!status.isGranted) {
-      throw const PrinterException('Izin Bluetooth ("Perangkat sekitar") belum diberikan untuk aplikasi ini');
+    final statuses = await [
+      Permission.bluetoothConnect,
+      Permission.bluetoothScan,
+    ].request();
+    if (!statuses.values.every((s) => s.isGranted)) {
+      throw const PrinterException('Izin bluetooth belum diberikan. Buka Pengaturan → Aplikasi → GG Store Cashier → Izin untuk memberikannya.');
     }
   }
 
